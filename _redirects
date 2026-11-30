@@ -5,14 +5,9 @@
 /doga-guncesi    /case.html   200
 /projeler        /projects.html   200
 
-# Sondaki eğik çizgi kaldırılır (göreli css/js yolları bozulmasın)
-/lanternkeeper/  /lanternkeeper   301
-/wholly/         /wholly          301
-/wereply/        /wereply         301
-/doga-guncesi/   /doga-guncesi    301
-/projeler/       /projeler        301
+# Not: /wholly/ gibi eğik çizgili adresleri Netlify aynı kurala düşürür; çizgiyi case.html/projects.html başındaki küçük betik kaldırır.
 
-# Eski adresler yeni biçime
-/case.html  p=:p  /:p   301
-/projects.html    /projeler   301
-/index.html       /           301
+# Eski adresler yeni biçime (dosya var olduğundan ! ile zorlanır)
+/case.html  p=:p  /:p   301!
+/projects.html    /projeler   301!
+/index.html       /           301!
