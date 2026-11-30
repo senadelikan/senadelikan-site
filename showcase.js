@@ -47,7 +47,7 @@
   }
 
   function stickerHTML(p, i, extraClass = '') {
-    return `<a class="sticker ${extraClass}" href="case.html?p=${p.slug}" data-index="${i}"
+    return `<a class="sticker ${extraClass}" href="/${p.slug}" data-index="${i}"
       style="--art: ${p.art.bg}" aria-label="${L(`${p.title}, vaka çalışmasını aç`, `${p.title}, open case study`)}">
       <span class="sticker__art">${p.art.img ? `<img src="${p.art.img}" alt="" decoding="async">` : mockHTML(p.art.mock)}</span>
       <span class="sticker__peel" aria-hidden="true"></span>${window.tagHTML(p)}</a>`;
@@ -71,7 +71,7 @@
             <div><dt class="label">${t('projects.year', 'Yıl')}</dt><dd>${p.year}</dd></div>
             <div><dt class="label">${t('projects.tools', 'Araçlar')}</dt><dd>${window.toolsHTML(p.tools)}</dd></div>
           </dl>
-          <a class="link" href="case.html?p=${p.slug}">${t('projects.read', 'Vaka çalışmasını oku →')}</a>
+          <a class="link" href="/${p.slug}">${t('projects.read', 'Vaka çalışmasını oku →')}</a>
         </div>
       </article>`).join(''));
 

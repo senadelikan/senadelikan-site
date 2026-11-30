@@ -1,4 +1,18 @@
-/elma-kiz   /case.html?p=lanternkeeper  301
-/elma-kiz/  /case.html?p=lanternkeeper  301
-/elma-k%C4%B1z/*  /case.html?p=lanternkeeper  301
-/elma-kız/*  /case.html?p=lanternkeeper  301
+# Proje sayfaları: senadelikan.com/<slug> → case.html (adres çubuğunda slug kalır; case.js slug'ı yoldan okur)
+/lanternkeeper   /case.html   200
+/wholly          /case.html   200
+/wereply         /case.html   200
+/doga-guncesi    /case.html   200
+/projeler        /projects.html   200
+
+# Sondaki eğik çizgi kaldırılır (göreli css/js yolları bozulmasın)
+/lanternkeeper/  /lanternkeeper   301
+/wholly/         /wholly          301
+/wereply/        /wereply         301
+/doga-guncesi/   /doga-guncesi    301
+/projeler/       /projeler        301
+
+# Eski adresler yeni biçime
+/case.html  p=:p  /:p   301
+/projects.html    /projeler   301
+/index.html       /           301

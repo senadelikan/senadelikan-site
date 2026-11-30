@@ -119,7 +119,7 @@
   // Tarayıcının kendi diliyle aynıysa adres sade kalır.
   const withLang = (href) => {
     const url = new URL(href, location.href);
-    if (url.origin !== location.origin || !/\.html$/.test(url.pathname)) return null;
+    if (url.origin !== location.origin || /\.(?!html$)[a-z0-9]+$/i.test(url.pathname)) return null; // dosyalar (pdf, png…) hariç
     if (lang === browserLang) url.searchParams.delete('lang');
     else url.searchParams.set('lang', lang);
     return url.href;

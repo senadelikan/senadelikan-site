@@ -1,4 +1,4 @@
-/* Vaka çalışması sayfası: case.html?p=<slug> içeriğini projects.js'ten doldurur */
+/* Vaka çalışması sayfası: /<slug> (Netlify _redirects → case.html) içeriğini projects.js'ten doldurur */
 
 (() => {
   window.applyI18n?.();
@@ -9,7 +9,7 @@
   const pad = (n) => String(n).padStart(2, '0');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const slug = new URLSearchParams(location.search).get('p');
+  const slug = new URLSearchParams(location.search).get('p') || location.pathname.split('/').filter(Boolean).pop();
   const p = all.find((x) => x.slug === slug) || projects[0];
   if (!p) return;
   const index = projects.indexOf(p); // gizli projede -1
@@ -31,7 +31,7 @@
 
   const next = projects[(index + 1) % projects.length]; // gizli sayfadan sonraki: ilk görünür proje
   const fromArchive = new URLSearchParams(location.search).get('from') === 'arsiv';
-  const backHref = fromArchive ? 'projects.html' : 'index.html#projeler';
+  const backHref = fromArchive ? '/projeler' : '/#projeler';
   const back = document.querySelector('.case-nav__back');
   back.href = backHref;
   if (fromArchive) back.innerHTML = `<span aria-hidden="true">←</span> ${t('case.backArchive', 'Arşiv')}`;
@@ -140,7 +140,7 @@
 
   // Tek proje varken "Sonraki proje" kendisine döner; gizle
   if (projects.length < 2) document.querySelector('.case-next').hidden = true;
-  document.querySelector('[data-slot="next"]').href = `case.html?p=${next.slug}${fromArchive ? '&from=arsiv' : ''}`;
+  document.querySelector('[data-slot="next"]').href = `/${next.slug}${fromArchive ? '?from=arsiv' : ''}`;
 
   /* ---------- Hareket: sakin ve amaçlı ---------- */
 
