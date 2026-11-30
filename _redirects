@@ -1,6 +1,13 @@
-/elma-kiz   /case.html?p=lanternkeeper  301!
-/elma-kiz/  /case.html?p=lanternkeeper  301!
-/elma-k%C4%B1z/*  /case.html?p=lanternkeeper  301
-/elma-kız/*  /case.html?p=lanternkeeper  301
-/lanternkeeper   /case.html?p=lanternkeeper  301
-/lanternkeeper/  /case.html?p=lanternkeeper  301
+# Proje sayfaları: senadelikan.com/<slug> → case.html (adres çubuğunda slug kalır; case.js slug'ı yoldan okur)
+/lanternkeeper   /case.html   200
+/wholly          /case.html   200
+/wereply         /case.html   200
+/doga-guncesi    /case.html   200
+/projeler        /projects.html   200
+
+# Not: /wholly/ gibi eğik çizgili adresleri Netlify aynı kurala düşürür; çizgiyi case.html/projects.html başındaki küçük betik kaldırır.
+
+# Eski adresler yeni biçime (dosya var olduğundan ! ile zorlanır)
+/case.html  p=:p  /:p   301!
+/projects.html    /projeler   301!
+/index.html       /           301!
