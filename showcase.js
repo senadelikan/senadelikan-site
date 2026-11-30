@@ -238,6 +238,7 @@
       }
     }
 
+    const hint = section.querySelector('.showcase__hint');
     const st = ScrollTrigger.create({
       trigger: section,
       start: 'top top',
@@ -249,6 +250,8 @@
       onUpdate(self) {
         const target = posAt(self.progress);
         setActive(Math.round(target));
+        // Kaydır ipucu yalnızca ilk projede görünür; ilerleyince söner, başa dönünce geri gelir
+        if (hint) gsap.to(hint, { opacity: self.progress < 0.02 ? 1 : 0, duration: 0.3, overwrite: true });
         gsap.to(state, { p: target, duration: 0.5, ease: 'power3.out', overwrite: true, onUpdate: layout });
       },
     });
