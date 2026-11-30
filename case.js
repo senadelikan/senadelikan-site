@@ -2,16 +2,22 @@
 
 (() => {
   window.applyI18n?.();
-  const projects = window.PROJECTS || [];
+  const all = window.PROJECTS || [];
+  const projects = all.filter((p) => !p.hidden); // sayaç ve "sonraki proje" yalnızca görünür projelerden
   const CATS = window.CATEGORIES || {};
   const fill = window.fillText || ((s) => s);
   const pad = (n) => String(n).padStart(2, '0');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const slug = new URLSearchParams(location.search).get('p');
-  const index = Math.max(0, projects.findIndex((p) => p.slug === slug));
-  const p = projects[index];
+  const p = all.find((x) => x.slug === slug) || projects[0];
   if (!p) return;
+  const index = projects.indexOf(p); // gizli projede -1
+  if (p.hidden) {
+    const m = document.createElement('meta');
+    m.name = 'robots'; m.content = 'noindex, nofollow';
+    document.head.appendChild(m);
+  }
   // Kendi tasarımıyla kodlanmış projelerde sayfanın üstü de o tasarıma uyar (ör. is-wholly)
   if (window.STORIES && window.STORIES[p.slug]) document.body.classList.add(`is-${p.slug}`);
 
@@ -23,7 +29,7 @@
     ? `<img src="${proj.art.img}" alt="" decoding="async">`
     : mock(proj.art.mock));
 
-  const next = projects[(index + 1) % projects.length];
+  const next = projects[(index + 1) % projects.length]; // gizli sayfadan sonraki: ilk görünür proje
   const fromArchive = new URLSearchParams(location.search).get('from') === 'arsiv';
   const backHref = fromArchive ? 'projects.html' : 'index.html#projeler';
   const back = document.querySelector('.case-nav__back');
@@ -33,8 +39,8 @@
   /* ---------- Başlık ve künye ---------- */
 
   const slots = {
-    count: `${pad(index + 1)} / ${pad(projects.length)}`,
-    kicker: `${t('case.kicker', 'Vaka çalışması')} · ${pad(index + 1)}`,
+    count: index < 0 ? '' : `${pad(index + 1)} / ${pad(projects.length)}`,
+    kicker: index < 0 ? t('case.kicker', 'Vaka çalışması') : `${t('case.kicker', 'Vaka çalışması')} · ${pad(index + 1)}`,
     title: p.logo ? `<img src="${p.logo}" alt="${p.title}" width="204" height="59">` : p.title,
     summary: p.heroSummary === false ? '' : p.summary, // heroSummary:false → vaka başlığında özet yok (kart ve arşivde kalır)
     year: p.caseYear || p.year,

@@ -7,6 +7,9 @@
 <title>Lanternkeeper açılış menüsü</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ranchers&display=swap">
+<!-- Hover ve basılı plakalar baştan iner; yoksa ilk hover'da buton görsel inene dek boş kalıyordu -->
+<link rel="preload" as="image" href="plaka-hover.png">
+<link rel="preload" as="image" href="plaka-basili.png">
 <style>
   /* Entegrasyon: .lk-sahne bloğunu, bu stil içeriğini ve alttaki betiği
      sitenin sayfasına taşımak yeter. Görsel yolları (sahne.webp, yaprak.png)
@@ -23,7 +26,7 @@
     aspect-ratio: 2000 / 1120;   /* resmin oranı */
     flex: none;
     overflow: hidden;
-    background: url("sahne.webp") center / cover no-repeat;
+    background: url("sahne.webp?v=2") center / cover no-repeat;
     user-select: none;
     container-type: inline-size;   /* 1cqw = sahnenin 1/100'ü = 20 sahne pikseli */
   }
@@ -78,20 +81,20 @@
     transform: translateY(0.1cqw);
   }
 
-  /* 1. Açılış: plakalar üstten gelip direğe çakılır (direk plakanın %37'sinde) */
-  .lk-menu li {
-    transform-origin: 37% 50%;
-    animation: lk-gelis 0.7s cubic-bezier(.3,.9,.35,1) both;
-  }
-  .lk-menu li:nth-child(1) { animation-delay: 0.25s; }
-  .lk-menu li:nth-child(2) { animation-delay: 0.40s; }
-  .lk-menu li:nth-child(3) { animation-delay: 0.55s; }
-  .lk-menu li:nth-child(4) { animation-delay: 0.70s; }
+  /* 1. Açılış: plakalar üstten gelip direğe çakılır (direk plakanın %37'sinde).
+     Sahne ekranda yarısı kadar görünene dek beklerler (lk-hazir sınıfını betik ekler);
+     tek başına açıldığında bu hemen olur, siteye gömülüyken scroll'la oraya gelince. */
+  .lk-menu li { transform-origin: 37% 50%; opacity: 0; }
+  .lk-hazir .lk-menu li { animation: lk-gelis 0.7s cubic-bezier(.3,.9,.35,1) both; }
+  .lk-hazir .lk-menu li:nth-child(1) { animation-delay: 0.25s; }
+  .lk-hazir .lk-menu li:nth-child(2) { animation-delay: 0.40s; }
+  .lk-hazir .lk-menu li:nth-child(3) { animation-delay: 0.55s; }
+  .lk-hazir .lk-menu li:nth-child(4) { animation-delay: 0.70s; }
   @keyframes lk-gelis {
     0%   { opacity: 0; transform: translateY(-70%) rotate(-4deg); }
     55%  { opacity: 1; transform: translateY(4%)  rotate(1.8deg); }
-    78%  {             transform: translateY(-1.5%) rotate(-0.8deg); }
-    100% {             transform: translateY(0)    rotate(0); }
+    78%  { opacity: 1; transform: translateY(-1.5%) rotate(-0.8deg); }
+    100% { opacity: 1; transform: translateY(0)    rotate(0); }
   }
 
   /* 2. Fener: resmin üstüne yumuşak sıcak ışık katmanı, 4.5 sn'de bir nefes */
@@ -168,6 +171,7 @@
   @media (prefers-reduced-motion: reduce) {
     .lk-yaprak { display: none; }
     .lk-menu li, .lk-fener { animation: none; }
+    .lk-menu li { opacity: 1; }
   }
 </style>
 </head>
@@ -186,15 +190,15 @@
     <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0"/>
     <feBlend mode="multiply" in2="shape" result="effect1_innerShadow"/>
     <feTurbulence type="fractalNoise" baseFrequency="0.25 0.25" numOctaves="3" seed="6603"/>
-    <feDisplacementMap in="effect1_innerShadow" scale="9.2" xChannelSelector="R" yChannelSelector="G" result="displacedImage"/>
+    <feDisplacementMap id="lk-yer" in="effect1_innerShadow" scale="9.2" xChannelSelector="R" yChannelSelector="G" result="displacedImage"/>
     <feMerge result="effect2_texture"><feMergeNode in="displacedImage"/></feMerge>
-    <feTurbulence type="fractalNoise" baseFrequency="2 2" stitchTiles="stitch" numOctaves="3" result="noise" seed="8348"/>
+    <feTurbulence id="lk-gren-doku" type="fractalNoise" baseFrequency="2 2" stitchTiles="stitch" numOctaves="3" result="noise" seed="8348"/>
     <feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise"/>
     <feComponentTransfer in="alphaNoise" result="coloredNoise1">
       <feFuncA type="discrete" tableValues="1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"/>
     </feComponentTransfer>
     <feComposite operator="in" in2="effect2_texture" in="coloredNoise1" result="noise1Clipped"/>
-    <feFlood flood-color="#C7AA87" result="color1Flood"/>
+    <feFlood id="lk-gren-renk" flood-color="#C7AA87" result="color1Flood"/>
     <feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1"/>
     <feMerge><feMergeNode in="effect2_texture"/><feMergeNode in="color1"/></feMerge>
   </filter>
@@ -212,8 +216,8 @@
   </ul>
   <div class="lk-kose lk-kose-sol">v0.1</div>
   <div class="lk-kose lk-kose-sag" id="lk-tus">
-    <span><kbd id="lk-tus-sec">Enter</kbd>Seç</span>
-    <span><kbd id="lk-tus-geri">Esc</kbd>Geri</span>
+    <span><kbd id="lk-tus-sec">Enter</kbd>Select</span>
+    <span><kbd id="lk-tus-geri">Esc</kbd>Back</span>
   </div>
   <div class="lk-yaprak-on" id="lk-yaprak-on"></div>
   <img class="lk-on-cali" src="on-cali.webp" alt="">
@@ -237,9 +241,36 @@
   var yapraklar = [];
 
   function olcekAyarla() {            // yazı ölçeği: sahne / 4096 (Figma tuvali 2x)
-    sahne.style.setProperty("--k", (sahne.clientWidth / 4096).toFixed(4));
+    var k = sahne.clientWidth / 4096;
+    sahne.style.setProperty("--k", k.toFixed(4));
+    efektAyarla(k);
+  }
+  // Yazı efekti (kenar titremesi + gren) Figma ölçeğinde tasarlandı; sahne küçülünce gren piksel altına inip
+  // benek oluyor, titreme sıkışıp okumayı zorlaştırıyordu. 1920 px sahnede (k = 0.47) tasarlandığı gibi; daha
+  // küçükte titreme azalır, gren dokusu ekranda aynı iriliği korusun diye sıklığı düşer, rengi biraz saydamlaşır.
+  // Kapsam (%51) hep aynı: kapsamı kısmak dokuyu birkaç lekeye çeviriyordu.
+  var GREN = 0;   // gren (noktalı doku) opaklığı, 0-1. Sena 30 Kasım: kapalı; geri istersen 0.5 gibi bir değer ver
+  function efektAyarla(k) {
+    var f = Math.max(0.4, Math.min(1, k / 0.47));
+    document.getElementById("lk-yer").setAttribute("scale", (9.2 * f).toFixed(2));
+    var sik = (2 * f).toFixed(2);
+    document.getElementById("lk-gren-doku").setAttribute("baseFrequency", sik + " " + sik);
+    document.getElementById("lk-gren-renk").setAttribute("flood-opacity", (GREN * (0.55 + 0.45 * f)).toFixed(2));
   }
   olcekAyarla();
+
+  // Açılış animasyonu bir kez başlar. Tek başına: sahne görünür olunca (en az yarısı ekranda).
+  // Bir sayfaya gömülüyken (iframe): üst sayfa "lk-basla" mesajı gönderince; yüklenince üst sayfaya "lk-yuklendi" der.
+  function hazirla() { sahne.classList.add("lk-hazir"); }
+  if (window.parent !== window) {
+    window.addEventListener("message", function (e) { if (e.data === "lk-basla") hazirla(); });
+    try { window.parent.postMessage("lk-yuklendi", "*"); } catch (e) {}
+  } else if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (girdiler) {
+      if (girdiler.some(function (g) { return g.isIntersecting; })) { hazirla(); io.disconnect(); }
+    }, { threshold: 0.5 });
+    io.observe(sahne);
+  } else { hazirla(); }
 
   function rastgele(a, b) { return a + Math.random() * (b - a); }
 

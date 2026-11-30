@@ -58,7 +58,7 @@
     'process.4.title': 'Test',
     'process.4.text': 'I ask others to try the prototype and fix the places where they get stuck.',
 
-    'contact.kicker': '04 · Contact',
+    'contact.kicker': '03 · Contact',
     'contact.heading': 'Let’s talk!',
     'contact.email': 'Email',
 

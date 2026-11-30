@@ -27,7 +27,7 @@
   const fields = [...section.querySelectorAll('[data-field]')];
   const list = $('.project-list');
   const allCount = $('.showcase__all-count');
-  if (allCount) allCount.textContent = String(window.PROJECTS.length).padStart(2, '0');
+  if (allCount) allCount.textContent = String(window.PROJECTS.filter((p) => !p.hidden).length).padStart(2, '0'); // gizli projeler sayılmaz
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pad = (n) => String(n).padStart(2, '0');

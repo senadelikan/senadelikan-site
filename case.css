@@ -102,6 +102,7 @@
 .tool-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .tool-list li { display: inline-flex; align-items: center; gap: 6px; }
 .tool-list svg { flex: none; width: 1em; height: 1em; fill: var(--ink); }
+.tool-list svg.is-stroke { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; } /* çizgi ikonlar (Clip Studio Paint) */
 
 /* ---------- Kapak: yırtık kâğıt kenarı ---------- */
 

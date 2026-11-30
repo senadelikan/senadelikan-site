@@ -5,6 +5,7 @@
   // year '2024–2026' gibi aralık olabilir: sıralama ve özet için son yıl alınır
   const yearOf = (p) => { const m = String(p.year).match(/\d{4}/g); return m ? Number(m[m.length - 1]) : 0; };
   const projects = (window.PROJECTS || [])
+    .filter((p) => !p.hidden) // gizli projeler listede yok
     .map((p, i) => ({ ...p, order: i, y: yearOf(p) }))
     .sort((a, b) => b.y - a.y || a.order - b.order);
   const pad = (n) => String(n).padStart(2, '0');

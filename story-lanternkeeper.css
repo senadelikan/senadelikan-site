@@ -1,0 +1,281 @@
+/* Lanternkeeper vaka bölümleri (gizli sayfa). Yalnızca .lk içinde geçerli. */
+
+/* Kırmızı tema (Sena, 27 Kasım 2026): Wholly'nin mavisi gibi sayfanın üstü de oyunun diline uyar.
+ * Kırmızı sahnedeki elmadan (#B02027 / #C3303B), krem oyunun yazı renginden (#F7E2C1), kahve sahne zemininden (#2a1d14). */
+:root {
+  --lk-red: #B8262E;
+  --lk-red-deep: #8E1A21;
+  --lk-cream: #F7E2C1;
+  --lk-brown: #2a1d14;
+  --lk-font: "Ranchers", "Arial Rounded MT Bold", ui-sans-serif, sans-serif;
+}
+
+/* ---------- Sayfanın üstü: başlık ve künye ---------- */
+.is-lanternkeeper .case-hero { color: var(--lk-red); }
+.is-lanternkeeper .case-hero .label { color: var(--lk-red); }
+.is-lanternkeeper .case-hero__title {
+  max-width: none;
+  font-family: var(--lk-font);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: var(--lk-red);
+  text-shadow: 0 0.04em 0 var(--lk-cream);
+}
+.is-lanternkeeper .case-hero__summary { color: var(--lk-red-deep); }
+.is-lanternkeeper .case-credits { --ink: var(--lk-red); --line: color-mix(in srgb, var(--lk-red) 18%, transparent); }
+.is-lanternkeeper .case-credits dd { color: var(--lk-red-deep); }
+.is-lanternkeeper .case-next__title { font-family: var(--font-display); }
+
+/* ---------- Bölümler ---------- */
+.lk { --lk-pad-y: clamp(48px, 6vw, 96px); color: var(--lk-red-deep); }
+.lk :where(h2, p) { margin: 0; }
+.lk .label { color: var(--lk-red); }
+.lk h2 { font-family: var(--lk-font); font-weight: 400; letter-spacing: 0.01em; line-height: 1; color: var(--lk-red); }
+.lk .lead { color: var(--lk-red-deep); }
+.lk .small { color: color-mix(in srgb, var(--lk-red-deep) 80%, var(--paper)); }
+
+.lk-demo { padding: 0 var(--gutter) var(--lk-pad-y); }
+.lk-demo__title {
+  margin-top: 10px;
+  max-width: 22ch;
+}
+.lk-demo__lead { max-width: 60ch; margin-top: 16px; }
+
+/* Monitör (Sena, 27 Kasım 2026): olabildiğince yalın bir çizim, görsel yok, hepsi CSS.
+   Krem kasa + ince kırmızı kontur, içinde ekran (sahnenin oranı 2000 × 1120), altında boyun ve ayak. */
+.lk-monitor {
+  --lk-line: 3px;
+  --lk-bezel: clamp(10px, 1.6vw, 22px);
+  position: relative;
+  margin-top: clamp(24px, 3vw, 40px);
+  padding: var(--lk-bezel);
+  padding-bottom: calc(var(--lk-bezel) * 1.35);   /* alt çerçeve biraz kalın: gerçek monitörlerdeki gibi */
+  background: var(--lk-cream);
+  border: var(--lk-line) solid var(--lk-red);
+  border-radius: clamp(14px, 1.8vw, 24px);
+  box-shadow: 0 24px 56px -20px rgb(0 0 0 / 0.35);
+}
+.lk-demo__frame {
+  position: relative;
+  aspect-ratio: 2000 / 1120;
+  overflow: hidden;
+  border-radius: clamp(6px, 0.8vw, 10px);
+  background: var(--lk-brown);
+  box-shadow: inset 0 0 0 2px var(--lk-red);
+}
+.lk-demo__frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* Boyun ve ayak: kasanın altında, ortada */
+.lk-monitor::before,
+.lk-monitor::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  background: var(--lk-cream);
+  border: var(--lk-line) solid var(--lk-red);
+  box-sizing: border-box;
+}
+.lk-monitor::before {           /* boyun */
+  top: 100%;
+  width: clamp(44px, 7%, 96px);
+  height: clamp(22px, 3vw, 40px);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+}
+.lk-monitor::after {            /* ayak */
+  top: calc(100% + clamp(22px, 3vw, 40px) - var(--lk-line));
+  width: clamp(140px, 26%, 320px);
+  height: clamp(10px, 1.2vw, 16px);
+  border-radius: 999px;
+}
+/* Ayağın yüksekliği kadar boşluk: sonraki bölüm ayağa binmesin */
+.lk-monitor { margin-bottom: calc(clamp(22px, 3vw, 40px) + clamp(10px, 1.2vw, 16px)); }
+
+/* Monitörün altında tek satır alt yazı (Sena, 30 Kasım): çizimlerin elle yapıldığı */
+.lk-demo__altyazi { margin-top: clamp(16px, 2vw, 24px); text-align: center; }
+
+/* Kapak: ekranın üstünde %30 karartma, tıklama ikonu ve "Denemek için tıkla". Fare olaylarını almaz,
+   tıklama altındaki menüye gider. Betik yüklenince is-acik, monitör görünür olduktan 1,5 sn sonra is-gitti ekler. */
+.lk-kapak {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.2vw, 14px);
+  background: rgb(0 0 0 / 0.3);
+  color: var(--lk-cream);
+  font-family: var(--lk-font);
+  font-size: clamp(1.1rem, 0.8rem + 1.4vw, 2rem);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.lk-kapak svg {
+  width: clamp(36px, 4.5vw, 64px);
+  height: auto;
+  fill: var(--lk-cream);
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.5));
+  animation: lk-tik 1.4s ease-in-out infinite;
+}
+.lk-kapak.is-acik { opacity: 1; }
+.lk-kapak.is-gitti { opacity: 0; }
+@keyframes lk-tik { 0%, 100% { translate: 0 0; } 50% { translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .lk-kapak svg { animation: none; } }
+
+/* Telefonda uzun ad başlık boyutunda ekrandan taşıyordu: ekran genişliğine göre küçülür */
+@media (max-width: 760px) {
+  .is-lanternkeeper .case-hero__title { font-size: min(var(--fs-display), 11.5vw); }
+}
+
+/* ---------- Giriş: sahnenin iki kenarı (Sena, 30 Kasım 2026) ----------
+   sol-cerceve / sag-cerceve sayfanın sol ve sağ kenarına yaslı, üstleri künyenin alt çizgisine bitişik
+   (bu yüzden başlık bölümünün alt boşluğu sıfırlanır). Ortadaki boşlukta proje yazısı. */
+.is-lanternkeeper .case-hero { padding-bottom: 0; }
+.lk-giris {
+  --lk-kenar: clamp(180px, 30vw, 560px);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--lk-kenar) minmax(0, 1fr) var(--lk-kenar);
+  align-items: center;
+  width: 100%;
+  /* Üstte ve altta krem şerit (Sena, 30 Kasım 2026): monitörün kasa rengi, kasa çerçevesi kalınlığında.
+     Aynı aralık (--lk-ara) dört yerde: künye çizgisi → üst şerit (margin-top), üst şerit → görsel (padding-top),
+     görsel → alt şerit (padding-bottom). */
+  --lk-serit: clamp(10px, 1.6vw, 22px);
+  --lk-ara: clamp(12px, 1.4vw, 24px);
+  margin: var(--lk-ara) 0 var(--lk-pad-y);
+  padding: var(--lk-ara) 0;
+  border-top: var(--lk-serit) solid var(--lk-cream);
+  border-bottom: var(--lk-serit) solid var(--lk-cream);
+}
+.lk-giris__sol, .lk-giris__sag {
+  display: block;
+  width: 100%;
+  height: auto;
+  align-self: start;
+  pointer-events: none;
+  user-select: none;
+}
+.lk-giris__metin {
+  padding: 0 var(--gutter);
+  text-align: center;
+}
+.lk-giris__metin > * { max-width: 46ch; margin: 0 auto; }
+.lk-giris__metin p + p { margin-top: 1em; }
+.lk-giris__not { margin-top: 1em; }
+.lk-giris__liste-baslik { margin-top: 1.6em; }
+.lk-giris__liste { margin-top: 6px; padding: 0; list-style: none; font-weight: 500; }
+.lk-giris__liste li + li { margin-top: 4px; }
+@media (max-width: 760px) {
+  .lk-giris { --lk-kenar: 34vw; grid-template-columns: var(--lk-kenar) var(--lk-kenar); grid-template-rows: auto auto; justify-content: space-between; }
+  .lk-giris__sol { grid-row: 1; }
+  .lk-giris__sag { grid-row: 1; grid-column: 2; justify-self: end; }
+  .lk-giris__metin { grid-row: 2; grid-column: 1 / -1; }
+}
+
+/* ---------- Buton durumları (Sena, 30 Kasım 2026): 01'in devamı ----------
+   Plakalar menüdeki PNG'ler (elma-kiz/plaka*.png, 851 × 291), yazı Ranchers krem. Üç kart yan yana, telefonda alt alta.
+   Altında yazı tipi bloğu: krem bant, solda örnek, sağda ölçek satırları (Wholly'nin tipografi düzeni). */
+.lk-buton { padding: 0 var(--gutter) var(--lk-pad-y); }
+.lk-buton__title {
+  margin: 0;
+  font-family: var(--lk-font);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: var(--lk-red);
+}
+.lk-durumlar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+  margin: clamp(20px, 3vw, 32px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lk-durum { margin: 0; container-type: inline-size; } /* cqw plakanın genişliğine göre (plaka kartın tam genişliğinde) */
+.lk-plaka {
+  position: relative;
+  aspect-ratio: 851 / 291;
+  display: grid;
+  place-items: center;
+  background: url("elma-kiz/plaka.png") center / 100% 100% no-repeat;
+}
+.lk-plaka--hover { background-image: url("elma-kiz/plaka-hover.png"); }
+.lk-plaka--basili { background-image: url("elma-kiz/plaka-basili.png"); translate: 0 1.2cqw; }
+.lk-plaka span {
+  font-family: var(--lk-font);
+  font-size: 11cqw;                 /* menüdeki oran: 93.54 px yazı / 852 px plaka (4096 tuval) */
+  line-height: 1;
+  color: var(--lk-cream);
+  white-space: nowrap;
+  text-shadow: 0 0.02em 0 rgb(0 0 0 / 0.25);
+  -webkit-font-smoothing: antialiased;
+}
+.lk-durum__ad { margin-top: 12px; font-weight: 500; color: var(--lk-red-deep); }
+
+/* Yazı tipi bloğu */
+/* Kutu yok (Sena, 30 Kasım): sayfanın zemininde, üstte ince bir çizgiyle ayrılır */
+.lk-font {
+  display: grid;
+  gap: 32px;
+  margin-top: clamp(32px, 5vw, 64px);
+  padding-top: clamp(28px, 4vw, 48px);
+  border-top: 1px solid color-mix(in srgb, var(--lk-red) 22%, transparent);
+  color: var(--lk-red-deep);
+}
+.lk-font__aa {
+  margin-top: 24px;
+  font-family: var(--lk-font);
+  font-size: clamp(5rem, 4rem + 4vw, 8.25rem);
+  line-height: 1;
+  color: var(--lk-red);
+}
+.lk-font__ad { font-family: var(--lk-font); font-size: 2.5rem; line-height: 1.2; color: var(--lk-red); }
+.lk-font__boylar { display: flex; align-items: baseline; gap: 18px; margin-top: 6px; font-family: var(--lk-font); line-height: 1.2; color: var(--lk-red); }
+.lk-font__boylar span:nth-child(1) { font-size: 1.25rem; }
+.lk-font__boylar span:nth-child(2) { font-size: 1.75rem; }
+.lk-font__boylar span:nth-child(3) { font-size: 2.25rem; }
+.lk-font__meta { margin-top: 4px; font-size: 0.8125rem; line-height: 1.38; font-weight: 700; color: var(--lk-red); }
+.lk-font__satirlar { margin: 0; }
+.lk-font__satirlar div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--lk-red) 22%, transparent); }
+.lk-font__satirlar div:last-child { border-bottom: 0; }
+.lk-font__satirlar dt { font-family: var(--lk-font); line-height: 1.1; color: var(--lk-red-deep); } /* kahve değil koyu kırmızı (Sena, 30 Kasım) */
+.lk-font__satirlar dd { margin: 0; font-size: 0.8125rem; line-height: 1.38; font-weight: 700; color: var(--lk-red); }
+.lk-t-menu { font-size: 2.75rem; }
+.lk-t-hint, .lk-t-version { font-size: 1.625rem; }
+.lk-t-hint kbd {
+  display: inline-block;
+  padding: 0 0.35em;
+  margin-right: 0.15em;
+  font: inherit;
+  font-size: 0.7em;
+  line-height: 1.5;
+  vertical-align: 0.15em;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+}
+@media (min-width: 761px) {
+  .lk-font { grid-template-columns: 430fr 650fr; column-gap: 40px; align-items: center; }
+  .lk-font__ornek { align-self: start; }
+  .lk-font__satirlar div { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 24px; }
+  .lk-font__satirlar dd { min-width: 180px; text-align: right; }
+}
+@media (max-width: 760px) {
+  .lk-durumlar { grid-template-columns: 1fr; }
+  .lk-durum { max-width: 360px; }
+  .lk-font__aa { margin-top: 16px; font-size: 4.5rem; }
+  .lk-font__ad { font-size: 2rem; }
+  .lk-t-menu { font-size: 2.25rem; }
+}
