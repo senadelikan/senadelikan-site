@@ -14,7 +14,7 @@
       buton: {
         title: 'Buton durumları',
         ornek: 'New Game',
-        states: ['Varsayılan', 'Hover', 'Basılı'],
+        states: ['Default', 'Hover', 'Pressed'],
         fontTitle: 'Yazı tipi',
         fontMeta: '400 · tek ağırlık',
         rows: { menu: 'menü', hint: 'tuş ipucu', version: 'sürüm' },
