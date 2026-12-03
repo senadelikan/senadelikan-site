@@ -170,12 +170,28 @@
   padding: 0 var(--gutter);
   text-align: center;
 }
-.lk-giris__metin > * { max-width: 46ch; margin: 0 auto; }
-.lk-giris__metin p + p { margin-top: 1em; }
+/* Tipografi (Sena, 3 Aralık): tek ölçek değil üç kademe. Özet cümle büyük ve dar sütunda (Ranchers değil, metin yazısı),
+   ikinci cümle küçük ve soluk, hazır sayfalar tek satırda noktalarla ayrılmış; liste aşağı uzamaz. */
+.lk-giris__metin > * { max-width: 40ch; margin: 0 auto; }
+.lk-giris__metin .lead { font-size: clamp(1.125rem, 0.95rem + 0.7vw, 1.5rem); line-height: 1.4; text-wrap: balance; }
+.lk-giris__metin p + p { margin-top: 0.9em; font-size: 0.9375rem; max-width: 36ch; color: color-mix(in srgb, var(--lk-red-deep) 78%, var(--paper)); }
 .lk-giris__not { margin-top: 1em; }
-.lk-giris__liste-baslik { margin-top: 1.6em; }
-.lk-giris__liste { margin-top: 6px; padding: 0; list-style: none; font-weight: 500; }
-.lk-giris__liste li + li { margin-top: 4px; }
+.lk-giris__liste-baslik { margin-top: 2.2em; }
+.lk-giris__liste {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 0;
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+  max-width: none;
+  font-family: var(--lk-font);
+  font-size: 1.0625rem;
+  letter-spacing: 0.01em;
+  color: var(--lk-red);
+}
+.lk-giris__liste li:not(:last-child)::after { content: "·"; margin: 0 0.45em; color: color-mix(in srgb, var(--lk-red) 45%, transparent); }
 @media (max-width: 760px) {
   .lk-giris { --lk-kenar: 34vw; grid-template-columns: var(--lk-kenar) var(--lk-kenar); grid-template-rows: auto auto; justify-content: space-between; }
   .lk-giris__sol { grid-row: 1; }
@@ -184,8 +200,8 @@
 }
 
 /* ---------- Buton durumları (Sena, 30 Kasım 2026): 01'in devamı ----------
-   Plakalar menüdeki PNG'ler (elma-kiz/plaka*.png, 851 × 291), yazı Ranchers krem. Üç kart yan yana, telefonda alt alta.
-   Altında yazı tipi bloğu: krem bant, solda örnek, sağda ölçek satırları (Wholly'nin tipografi düzeni). */
+   3 Aralık (Sena): akıştaki bütün butonlar, hepsi monitördeki ölçekte. Satır listesi container; 1cqw = sahnenin %1'i
+   (monitörün ekranı bölüm genişliğinde). Prototipteki 4096 tuval px → cqw: px / 40.96. --lk-s telefonda büyütme katsayısı. */
 .lk-buton { padding: 0 var(--gutter) var(--lk-pad-y); }
 .lk-buton__title {
   margin: 0;
@@ -196,42 +212,139 @@
   line-height: 1;
   color: var(--lk-red);
 }
+.lk-serit-kutu { --lk-s: 1; position: relative; }
+.lk-serit-sahne {
+  margin-top: clamp(16px, 2vw, 24px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  container-type: inline-size;
+}
+.lk-serit-sahne::-webkit-scrollbar { display: none; }
+.lk-serit { display: flex; width: 500%; margin: 0; padding: 0; list-style: none; }
+.lk-panel { flex: 0 0 20%; display: grid; align-content: center; justify-items: center; margin: 0; padding: 0 clamp(48px, 7cqw, 96px); box-sizing: border-box; scroll-snap-align: start; }
+.lk-panel__ad { margin: 0 0 clamp(14px, 1.6vw, 20px); font-weight: 500; color: var(--lk-red-deep); text-align: center; }
+/* Üç durum ortada bir arada: aralık sahnenin %3'ü */
 .lk-durumlar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 40px);
-  margin: clamp(20px, 3vw, 32px) 0 0;
+  --u: calc(1cqw * var(--lk-s));
+  display: flex;
+  justify-content: center;
+  gap: calc(3.5 * var(--u));
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.lk-durum { margin: 0; container-type: inline-size; } /* cqw plakanın genişliğine göre (plaka kartın tam genişliğinde) */
-.lk-plaka {
-  position: relative;
-  aspect-ratio: 851 / 291;
-  display: grid;
-  place-items: center;
-  background: url("elma-kiz/plaka.png") center / 100% 100% no-repeat;
+.lk-durum { display: grid; justify-items: center; margin: 0; }
+.lk-durum__ad { margin-top: 10px; font-size: 0.8125rem; line-height: 1.38; font-weight: 700; color: var(--lk-red); }
+/* Kayıt plakası sahnenin %61,6'sı: üç durum alt alta, ortada; durum adı plakanın solunda */
+.lk-panel--dikey .lk-durumlar { flex-direction: column; gap: clamp(10px, 1.2vw, 14px); }
+.lk-panel--dikey .lk-durum { grid-template-columns: 6ch auto; align-items: center; column-gap: clamp(12px, 2vw, 20px); }
+.lk-panel--dikey .lk-durum__ad { order: -1; margin-top: 0; text-align: right; }
+/* Oklar: şeridin iki yanındaki boşlukta, dikeyde ortada; uçta sönük */
+.lk-serit-ok {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: clamp(36px, 4vw, 48px);
+  height: clamp(36px, 4vw, 48px);
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--lk-red);
+  border-radius: 50%;
+  background: var(--lk-cream);
+  color: var(--lk-red);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition: opacity 0.2s, scale 0.2s, background 0.2s;
 }
-.lk-plaka--hover { background-image: url("elma-kiz/plaka-hover.png"); }
-.lk-plaka--basili { background-image: url("elma-kiz/plaka-basili.png"); translate: 0 1.2cqw; }
-.lk-plaka span {
+.lk-serit-ok svg { display: block; width: 55%; height: 55%; margin: auto; }
+.lk-serit-ok--sol { left: 0; }
+.lk-serit-ok--sag { right: 0; }
+.lk-serit-ok:hover { scale: 1.08; }
+.lk-serit-ok:focus-visible { outline: 3px solid color-mix(in srgb, var(--lk-red) 40%, transparent); outline-offset: 3px; }
+.lk-serit-ok:disabled { opacity: 0.25; cursor: default; scale: 1; }
+/* Nokta göstergesi: hangi panel */
+.lk-serit-noktalar { display: flex; justify-content: center; gap: 10px; margin: clamp(12px, 1.6vw, 18px) 0 0; padding: 0; list-style: none; }
+.lk-serit-noktalar li { width: 8px; height: 8px; border-radius: 50%; cursor: pointer; background: color-mix(in srgb, var(--lk-red) 28%, transparent); transition: background 0.2s, scale 0.2s; }
+.lk-serit-noktalar li.is-aktif { background: var(--lk-red); scale: 1.25; }
+
+/* Ortak yazı: Ranchers krem, prototipteki gölgeyle */
+.lk-plaka span, .lk-kayit span, .lk-yazibtn span, .lk-cerceve span {
   font-family: var(--lk-font);
-  font-size: 11cqw;                 /* menüdeki oran: 93.54 px yazı / 852 px plaka (4096 tuval) */
   line-height: 1;
   color: var(--lk-cream);
   white-space: nowrap;
   text-shadow: 0 0.02em 0 rgb(0 0 0 / 0.25);
   -webkit-font-smoothing: antialiased;
 }
-.lk-durum__ad { margin-top: 12px; font-weight: 500; color: var(--lk-red-deep); }
+
+/* Menü ve Back plakası: 851 × 291, sahnenin %20,8'i × 7,1cqw; yazı 93,54 px */
+.lk-plaka {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(20.8 * var(--u));
+  height: calc(7.1 * var(--u));
+  background: url("elma-kiz/plaka.png") center / 100% 100% no-repeat;
+}
+.lk-plaka.is-hover { background-image: url("elma-kiz/plaka-hover.png"); }
+.lk-plaka.is-basili { background-image: url("elma-kiz/plaka-basili.png"); translate: 0 calc(0.1 * var(--u)); }
+.lk-plaka--geri { background-image: url("elma-kiz/geri.png"); }
+.lk-plaka--geri.is-hover { background-image: url("elma-kiz/geri-hover.png"); }
+.lk-plaka--geri.is-basili { background-image: url("elma-kiz/geri-basili.png"); }
+.lk-plaka span { font-size: calc(2.284 * var(--u)); }
+.lk-plaka--geri span { padding-left: calc(0.98 * var(--u)); }
+
+/* Kayıt plakası: 2523 × 425, sahnenin %61,6'sı × 10,376cqw; içindeki yazılar prototipteki kadraj px'inden */
+.lk-kayit {
+  position: relative;
+  width: calc(61.6 * var(--u));
+  height: calc(10.376 * var(--u));
+  background: url("elma-kiz/plaka-kayit.webp") center / 100% 100% no-repeat;
+}
+.lk-kayit.is-hover { background-image: url("elma-kiz/plaka-kayit-hover.webp"); }
+.lk-kayit.is-basili { background-image: url("elma-kiz/plaka-kayit-basili.webp"); translate: 0 calc(0.1 * var(--u)); }
+.lk-kayit span { position: absolute; left: 0; width: 100%; text-align: center; }
+.lk-kayit__ad { top: calc(1.318 * var(--u)); font-size: calc(2.295 * var(--u)); }
+.lk-kayit__tarih { top: calc(4.297 * var(--u)); font-size: calc(0.83 * var(--u)); opacity: 0.9; }
+.lk-kayit .lk-kayit__sat { top: calc(6.397 * var(--u)); width: auto; font-size: calc(1.367 * var(--u)); }
+.lk-kayit__sat b { font-weight: 400; margin-right: calc(0.537 * var(--u)); }
+.lk-kayit .lk-kayit__s1 { left: auto; right: calc(32.49 * var(--u)); }
+.lk-kayit .lk-kayit__s2 { left: calc(32.52 * var(--u)); }
+
+/* Düz yazı ve çerçeveli buton tahtanın üstünde durur: soru plakasının ahşabından bir kesit arkalarında */
+.lk-yazibtn, .lk-cerceve {
+  display: grid;
+  place-items: center;
+  width: calc(24 * var(--u));
+  height: calc(8 * var(--u));
+  border-radius: calc(0.5 * var(--u));
+  background: url("elma-kiz/plaka-soru.webp") center / 240% auto no-repeat;
+}
+/* Yes / No: 94 px yazı, %78 opak; hover parlar ve 1,1 büyür; basılınca 1,04 ve iner */
+.lk-yazibtn span { display: block; font-size: calc(2.295 * var(--u)); opacity: 0.78; }
+.lk-yazibtn.is-hover span { opacity: 1; scale: 1.1; text-shadow: 0 0 calc(0.44 * var(--u)) rgb(255 236 200 / 0.55); }
+.lk-yazibtn.is-basili span { opacity: 0.9; scale: 1.04; translate: 0 calc(0.15 * var(--u)); }
+/* Reset defaults (Sena, 2 Aralık): çerçeve, arka plan boş; hover'da çerçeve belirgin ve içi hafif dolar; basılınca iner */
+.lk-cerceve span {
+  display: block;
+  padding: calc(0.376 * var(--u)) calc(0.8 * var(--u)) calc(0.33 * var(--u));
+  font-size: calc(0.987 * var(--u));
+  opacity: 0.85;
+  border: max(1px, calc(0.094 * var(--u))) solid rgb(247 226 193 / 0.5);
+  border-radius: calc(0.28 * var(--u));
+}
+.lk-cerceve.is-hover span { opacity: 1; scale: 1.03; border-color: rgb(247 226 193 / 0.9); background: rgb(60 35 10 / 0.22); box-shadow: inset 0 calc(0.05 * var(--u)) calc(0.14 * var(--u)) rgb(30 15 5 / 0.35); }
+.lk-cerceve.is-basili span { opacity: 1; border-color: rgb(247 226 193 / 0.9); background: rgb(60 35 10 / 0.22); translate: 0 calc(0.094 * var(--u)); }
 
 /* Yazı tipi bloğu */
 /* Kutu yok (Sena, 30 Kasım): sayfanın zemininde, üstte ince bir çizgiyle ayrılır */
 .lk-font {
   display: grid;
   gap: 32px;
-  margin-top: clamp(32px, 5vw, 64px);
-  padding-top: clamp(28px, 4vw, 48px);
+  margin-top: clamp(20px, 2.6vw, 32px);   /* şeridin hemen altında (Sena, 3 Aralık) */
+  padding-top: clamp(20px, 2.6vw, 32px);
   border-top: 1px solid color-mix(in srgb, var(--lk-red) 22%, transparent);
   color: var(--lk-red-deep);
 }
@@ -273,9 +386,32 @@
   .lk-font__satirlar dd { min-width: 180px; text-align: right; }
 }
 @media (max-width: 760px) {
-  .lk-durumlar { grid-template-columns: 1fr; }
-  .lk-durum { max-width: 360px; }
+  /* Telefonda plakalar 1,5 kat, üç durum alt alta; kayıt plakası tam genişliğe yakın */
+  .lk-serit-kutu { --lk-s: 1.5; }
+  .lk-panel { padding: 0 44px; }
+  .lk-durumlar { flex-direction: column; align-items: center; gap: 14px; }
+  .lk-panel--dikey .lk-durum { grid-template-columns: 1fr; justify-items: center; row-gap: 4px; }
+  .lk-panel--dikey .lk-durum__ad { text-align: center; }
   .lk-font__aa { margin-top: 16px; font-size: 4.5rem; }
   .lk-font__ad { font-size: 2rem; }
   .lk-t-menu { font-size: 2.25rem; }
+}
+
+/* ---------- Ekranlar 02–05 (Sena, 3 Aralık 2026) ----------
+   Her ekran ayrı bölüm: solda numara, başlık, kısa yazı; sağda o ekranda açılan küçük canlı demo (menu.html?ekran=...).
+   Demo monitör kasası olmadan, ekranın kendisi (aynı oran, aynı kırmızı iç çizgi). Sıra bölümden bölüme yer değiştirir.
+   Buton durumları ve yazı tipi bu bölümlerin altında. */
+.lk-ekran {
+  display: grid;
+  gap: clamp(20px, 3vw, 40px);
+  align-items: center;
+  padding: 0 var(--gutter) clamp(24px, 3vw, 48px);   /* ekranlar birbirine yakın (Sena, 3 Aralık); son ekrandan sonra bölüm payı */
+}
+.lk-ekran + .lk-buton { padding-top: calc(var(--lk-pad-y) - clamp(24px, 3vw, 48px)); }   /* son ekrandan buton durumlarına bölüm payı */
+.lk-ekran__demo iframe { pointer-events: none; }   /* döngü demosu, etkileşim yok (Sena, 3 Aralık) */
+.lk-ekran__demo .lk-demo__frame { box-shadow: inset 0 0 0 2px var(--lk-red), 0 20px 48px -22px rgb(0 0 0 / 0.35); }
+@media (min-width: 761px) {
+  .lk-ekran { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: clamp(32px, 5vw, 72px); }
+  .lk-ekran:nth-of-type(odd) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }   /* demo solda: sütun oranı da yer değiştirir, demolar eşit kalır */
+  .lk-ekran:nth-of-type(odd) .lk-ekran__metin { order: 2; justify-self: end; text-align: right; }   /* sağdaki başlık grid'in sağ kenarına yaslı (Sena, 3 Aralık) */
 }

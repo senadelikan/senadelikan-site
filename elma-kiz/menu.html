@@ -4,181 +4,312 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lanternkeeper açılış menüsü</title>
+<title>Lanternkeeper açılış menüsü + Load Game + Settings + Quit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ranchers&display=swap">
-<!-- Hover ve basılı plakalar baştan iner; yoksa ilk hover'da buton görsel inene dek boş kalıyordu -->
 <link rel="preload" as="image" href="plaka-hover.png">
 <link rel="preload" as="image" href="plaka-basili.png">
+<link rel="preload" as="image" href="geri-hover.png">
+<link rel="preload" as="image" href="geri-basili.png">
+<link rel="preload" as="image" href="plaka-kayit-hover.webp">
+<link rel="preload" as="image" href="plaka-kayit-basili.webp">
+<link rel="preload" as="image" href="plaka-soru.webp">
 <style>
-  /* Entegrasyon: .lk-sahne bloğunu, bu stil içeriğini ve alttaki betiği
-     sitenin sayfasına taşımak yeter. Görsel yolları (sahne.webp, yaprak.png)
-     kendi klasörüne göre düzelt. Ayarlar betiğin başındaki AYAR nesnesinde. */
+  /* Açılış menüsü + Load Game, tek sayfa, tek sahne (ayna görüntüsü: fener solda, elma kız sağda).
+     Menü bölümü art/anim/menu-yaprak/index.html'in aynısı; Load Game bölümü art/menu-loadgame/index-ayna.html'den.
+     Akış: Load Game'e basınca menü plakaları yukarı kalkar, Back + kayıt plakaları düşer; Back / Esc tersi.
+     Quit (wireframe 15): menü plakaları kalkar, direğin ortasına Sena'nın büyük plakası (plaka-soru.webp, 2 Aralık) düşer; soru üstte, altında küçük satır, Yes / No düz yazı (plaka buton değil, Sena); ip denendi ve kaldırıldı; varsayılan No, Esc / B = No.
+     Kayıt plakası rengi menü plakasına eşitlendi (3 Aralık, Sena onayı; orijinal art/menu-loadgame/parcalar/).
+     Settings (wireframe 14, 2 Aralık): menü plakaları kalkar, direğe tek büyük ayar plakası düşer (plaka-soru.webp sahnenin %62'si, oran korunur);
+       iki sütun: Back plakası (Load Game'deki) + Sound (Music, Effects kaydırıcı; Language seçim; Reset defaults) ve Controls & Display (Control scheme, Key bindings, Vibration, Fullscreen, Resolution).
+       Denetimler ve metin AI yer tutucu (Sena elle üstünden geçebilir): ray Sena'nın ray-sena.png kesiti yatay, topuz Load Game topuzu. Esc / B = Back.
+     New Game (wireframe 12): perde iner ve "A new journey begins..." yazar (Quit'teki perdeyle aynı), prototipte menüye döner.
+     Karartma yok (Sena, 2 Aralık): Load Game gibi Quit de aynı sahnede, fener yanık kalır.
+     Yazı dalgası (lk-yer) 9.2'den 4.6'ya indi (Sena, 2 Aralık: bütün yazılarda efekt azalsın). Sahne 2000x1120 referans; 1cqw = sahnenin 1/100'ü = 20 sahne px; yazı ölçeği --k = sahne / 4096 (Figma 2x). */
   html, body { margin: 0; height: 100%; background: #2a1d14; }
-  /* Tek başına açıldığında sahne ekranı kaplar: oran korunur, taşan kenar kırpılır.
-     Siteye gömerken bu body kuralını ve width satırını kendi kutuna göre değiştir
-     (örn. width: 100%); içerideki her şey sahneye göre yüzdeyle durur. */
+  .lk-oynat, .lk-oynat * { pointer-events: none !important; cursor: default; }   /* ?oynat= döngüsü: etkileşim yok */
+  .lk-oynat .lk-btn.secili { background-image: url("plaka-hover.png"); }
   body { overflow: hidden; display: flex; justify-content: center; align-items: center; }
 
   .lk-sahne {
     position: relative;
-    width: max(100vw, calc(100vh * 2000 / 1120));   /* "cover" */
-    aspect-ratio: 2000 / 1120;   /* resmin oranı */
+    width: max(100vw, calc(100vh * 2000 / 1120));
+    aspect-ratio: 2000 / 1120;
     flex: none;
     overflow: hidden;
-    background: url("sahne.webp?v=2") center / cover no-repeat;
+    background: url("sahne-ayna.webp") center / cover no-repeat;
     user-select: none;
-    container-type: inline-size;   /* 1cqw = sahnenin 1/100'ü = 20 sahne pikseli */
-  }
-
-  /* Tabela. Konumlar hedef görüntüden ölçüldü (2000x1120 sahne):
-     direk 956,132 87x751; plakalar x=802 y=266/408/550/692, 416x142. */
-  .lk-direk {
-    position: absolute;
-    left: 47.8%; top: 11.79%;
-    width: 4.35%;
-    height: auto;
-    pointer-events: none;
-  }
-  .lk-menu {
-    position: absolute;
-    left: 40.1%; top: 23.75%;
-    width: 20.8%;
-    margin: 0; padding: 0; list-style: none;
-  }
-  .lk-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 7.1cqw;                 /* 142 / 20 */
-    margin: 0; padding: 0;
-    border: 0;
-    background: url("plaka.png") center / 100% 100% no-repeat;
-    cursor: pointer;
-    outline: none;
-  }
-  /* Yazı Figma ölçeğinde (Ranchers 93.54) çizilir, sonra --k ile küçültülür;
-     böylece label.svg'deki iç gölge + doku + noise filtresi aynı ölçekte kalır.
-     --k = sahne genişliği / 4096 (betik ayarlar). */
-  .lk-btn span {
-    display: block;
-    white-space: nowrap;
+    container-type: inline-size;
     font-family: "Ranchers", "Arial Rounded MT Bold", sans-serif;
-    font-size: 93.54px;
-    line-height: 1;
     color: #F7E2C1;
-    transform: scale(var(--k, 0.2));
-    transform-origin: 50% 50%;
-    filter: url(#lk-yazi);
-    -webkit-font-smoothing: antialiased;
-    pointer-events: none;
-  }
-  .lk-btn:hover,
-  .lk-btn:focus-visible { background-image: url("plaka-hover.png"); }
-  .lk-btn:active {
-    background-image: url("plaka-basili.png");
-    transform: translateY(0.1cqw);
   }
 
-  /* 1. Açılış: plakalar üstten gelip direğe çakılır (direk plakanın %37'sinde).
-     Sahne ekranda yarısı kadar görünene dek beklerler (lk-hazir sınıfını betik ekler);
-     tek başına açıldığında bu hemen olur, siteye gömülüyken scroll'la oraya gelince. */
+  /* ---------- Ortak: direk, yazı, köşeler, fener, yapraklar, ön çalı ---------- */
+  .lk-direk { position: absolute; left: 47.8%; top: 11.79%; width: 4.35%; height: auto; pointer-events: none; }
+
+  .lk-yazi {
+    display: block; white-space: nowrap;
+    font-size: 93.54px; line-height: 1; color: #F7E2C1;
+    transform: scale(var(--k, 0.2)); transform-origin: 50% 50%;
+    filter: url(#lk-yazi); -webkit-font-smoothing: antialiased; pointer-events: none;
+  }
+
+  .lk-kose { position: absolute; z-index: 1; bottom: 2.2cqw; font-size: 1.35cqw; line-height: 1; opacity: .85;
+    text-shadow: 0 .08cqw .15cqw rgba(60,35,10,.6); letter-spacing: .03em; pointer-events: none; }
+  .lk-kose-sol { left: 2.2cqw; }
+  .lk-kose-sag { right: 2.2cqw; display: flex; gap: 1.4cqw; align-items: center; }
+  .lk-kose kbd { display: inline-block; font: inherit; min-width: 1.3cqw; padding: .25cqw .45cqw .2cqw; margin-right: .45cqw;
+    border: .1cqw solid rgba(247,226,193,.85); border-radius: .45cqw; text-align: center; }
+  .lk-kose kbd.yuvarlak { border-radius: 50%; min-width: 1.6cqw; }
+  .lk-kose-sag span { display: none; }
+  .lk-sahne[data-durum="menu"] .lk-kose-sag span[data-menu],
+  .lk-sahne[data-durum="load"] .lk-kose-sag span[data-load],
+  .lk-sahne[data-durum="quit"] .lk-kose-sag span[data-quit],
+  .lk-sahne[data-durum="settings"] .lk-kose-sag span[data-settings] { display: inline; }
+
+  /* Fener aynada solda: menüde left 66% idi → 100 - 66 - 30 = 4% */
+  .lk-fener { position: absolute; left: 4%; top: 12%; width: 30%; aspect-ratio: 1 / 1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,222,150,.60) 0%, rgba(255,196,120,.28) 32%, rgba(255,180,110,0) 68%);
+    mix-blend-mode: screen; animation: lk-nefes 4.5s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes lk-nefes { from { opacity: .35; } to { opacity: 1; } }
+
+  .lk-yaprak-arka, .lk-yaprak-on { position: absolute; inset: 0; pointer-events: none; }
+  .lk-yaprak-arka { clip-path: inset(0 0 25.54% 0); }
+  .lk-yaprak-on   { clip-path: inset(74.46% 0 0 0); }
+  .lk-on-cali { position: absolute; left: 0; top: 55.405%; width: 100%; height: auto; pointer-events: none; }
+  .lk-yaprak { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+
+  /* ---------- Menü plakaları ---------- */
+  .lk-menu { position: absolute; left: 40.1%; top: 23.75%; width: 20.8%; margin: 0; padding: 0; list-style: none; }
+  .lk-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 7.1cqw; margin: 0; padding: 0; border: 0;
+    background: url("plaka.png") center / 100% 100% no-repeat; cursor: pointer; outline: none; color: inherit; font: inherit; }
+  .lk-btn:hover, .lk-btn:focus-visible { background-image: url("plaka-hover.png"); }
+  .lk-btn:active, .lk-btn.basili { background-image: url("plaka-basili.png"); transform: translateY(.1cqw); }
+
   .lk-menu li { transform-origin: 37% 50%; opacity: 0; }
-  .lk-hazir .lk-menu li { animation: lk-gelis 0.7s cubic-bezier(.3,.9,.35,1) both; }
-  .lk-hazir .lk-menu li:nth-child(1) { animation-delay: 0.25s; }
-  .lk-hazir .lk-menu li:nth-child(2) { animation-delay: 0.40s; }
-  .lk-hazir .lk-menu li:nth-child(3) { animation-delay: 0.55s; }
-  .lk-hazir .lk-menu li:nth-child(4) { animation-delay: 0.70s; }
+  .lk-hazir[data-durum="menu"] .lk-menu li { animation: lk-gelis .7s cubic-bezier(.3,.9,.35,1) both; }
+  .lk-hazir[data-durum="menu"] .lk-menu li:nth-child(1) { animation-delay: .25s; }
+  .lk-hazir[data-durum="menu"] .lk-menu li:nth-child(2) { animation-delay: .40s; }
+  .lk-hazir[data-durum="menu"] .lk-menu li:nth-child(3) { animation-delay: .55s; }
+  .lk-hazir[data-durum="menu"] .lk-menu li:nth-child(4) { animation-delay: .70s; }
+  /* Çıkış: geldikleri yoldan yukarı, ters sırayla (Quit önce) */
+  .lk-sahne[data-durum="menu-cikis"] .lk-menu li { animation: lk-gidis .5s cubic-bezier(.6,0,.8,.4) both; opacity: 1; }
+  .lk-sahne[data-durum="menu-cikis"] .lk-menu li:nth-child(4) { animation-delay: 0s; }
+  .lk-sahne[data-durum="menu-cikis"] .lk-menu li:nth-child(3) { animation-delay: .1s; }
+  .lk-sahne[data-durum="menu-cikis"] .lk-menu li:nth-child(2) { animation-delay: .2s; }
+  .lk-sahne[data-durum="menu-cikis"] .lk-menu li:nth-child(1) { animation-delay: .3s; }
+  .lk-sahne[data-durum="load"] .lk-menu, .lk-sahne[data-durum="load-cikis"] .lk-menu,
+  .lk-sahne[data-durum="quit"] .lk-menu, .lk-sahne[data-durum="quit-cikis"] .lk-menu,
+  .lk-sahne[data-durum="settings"] .lk-menu, .lk-sahne[data-durum="settings-cikis"] .lk-menu { display: none; }
+
   @keyframes lk-gelis {
     0%   { opacity: 0; transform: translateY(-70%) rotate(-4deg); }
     55%  { opacity: 1; transform: translateY(4%)  rotate(1.8deg); }
-    78%  { opacity: 1; transform: translateY(-1.5%) rotate(-0.8deg); }
-    100% { opacity: 1; transform: translateY(0)    rotate(0); }
+    78%  { opacity: 1; transform: translateY(-1.5%) rotate(-.8deg); }
+    100% { opacity: 1; transform: translateY(0) rotate(0); }
+  }
+  @keyframes lk-gidis {
+    0%   { opacity: 1; transform: translateY(0) rotate(0); }
+    30%  { opacity: 1; transform: translateY(5%) rotate(1.5deg); }
+    100% { opacity: 0; transform: translateY(-80%) rotate(-5deg); }
   }
 
-  /* 2. Fener: resmin üstüne yumuşak sıcak ışık katmanı, 4.5 sn'de bir nefes */
-  .lk-fener {
-    position: absolute;
-    left: 66%; top: 12%;
-    width: 30%; aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    background: radial-gradient(circle,
-      rgba(255,222,150,0.60) 0%,
-      rgba(255,196,120,0.28) 32%,
-      rgba(255,180,110,0.00) 68%);
-    mix-blend-mode: screen;
-    animation: lk-nefes 4.5s ease-in-out infinite alternate;
-    pointer-events: none;
-  }
-  @keyframes lk-nefes { from { opacity: 0.35; } to { opacity: 1; } }
+  /* ---------- Load Game ---------- */
+  .lg { display: none; }
+  .lk-sahne[data-durum="load"] .lg, .lk-sahne[data-durum="load-cikis"] .lg { display: block; }
 
-  /* 5. Köşeler: sol altta sürüm, sağ altta tuş istemi */
-  .lk-kose {
-    position: absolute;
-    z-index: 1;                 /* ön plan çalılarının üstünde */
-    bottom: 2.2cqw;
-    font-family: "Ranchers", sans-serif;
-    font-size: 1.35cqw;
-    line-height: 1;
-    color: #F7E2C1;
-    opacity: 0.85;
-    text-shadow: 0 0.08cqw 0.15cqw rgba(60,35,10,0.6);
-    letter-spacing: 0.03em;
-    pointer-events: none;
-  }
-  .lk-kose-sol { left: 2.2cqw; }
-  .lk-kose-sag { right: 2.2cqw; display: flex; gap: 1.4cqw; align-items: center; }
-  .lk-kose kbd {
-    display: inline-block;
-    font: inherit;
-    min-width: 1.3cqw;
-    padding: 0.25cqw 0.45cqw 0.2cqw;
-    margin-right: 0.45cqw;
-    border: 0.1cqw solid rgba(247,226,193,0.85);
-    border-radius: 0.45cqw;
-    text-align: center;
-  }
-  .lk-kose kbd.yuvarlak { border-radius: 50%; min-width: 1.6cqw; }
+  /* Back: menü plakasının aynası, menü plakalarıyla aynı genişlik; direğin üstünde, ilk menü plakasının biraz üstünde */
+  .lg-geri { position: absolute; left: 39.6%; top: 20.05%; width: 20.78%; height: 7.1cqw;
+    margin: 0; padding: 0; border: 0; cursor: pointer; outline: none; color: inherit; font: inherit;
+    background: url("geri.png") center / 100% 100% no-repeat; display: flex; align-items: center; justify-content: center;
+    transform-origin: 63% 50%; }
+  .lg-geri .lk-yazi { padding-left: 40px; }
+  .lg-geri:hover, .lg-geri:focus-visible { background-image: url("geri-hover.png"); }
+  .lg-geri:active, .lg-geri.basili { background-image: url("geri-basili.png"); transform: translateY(.1cqw); }
 
-  /* Yaprak katmanları: Quit plakasının alt çizgisine (834/1120 = %74.46) kadar
-     tabelanın ARKASINDAN, onun altında (direğin alt ucu, taşlar) ÖNÜNDEN geçer.
-     Her yaprak iki katmanda da çizilir, katmanlar o çizgiden kırpılır. */
-  .lk-yaprak-arka, .lk-yaprak-on {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .lk-yaprak-arka { clip-path: inset(0 0 25.54% 0); }
-  .lk-yaprak-on   { clip-path: inset(74.46% 0 0 0); }
+  .lg-pencere { position: absolute; left: 19.19%; top: 31.35%; width: 61.6%; height: 38.8%; overflow: hidden;
+    /* Üst kenar yumuşak: bir üstteki kart kayarken sert kesilmez, 40 px pay solar */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%); mask-image: linear-gradient(to bottom, transparent 0, #000 9%); }
+  .lg-liste { position: absolute; left: 0; top: .977cqw; width: 100%; margin: 0; padding: 0; list-style: none;
+    transition: transform .28s cubic-bezier(.3,.9,.35,1); }
+  .lg-liste li { position: relative; height: 10.376cqw; margin-top: 0; transform-origin: 50% 50%; }
+    .lg-kart { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; cursor: pointer; outline: none;
+    background: url("plaka-kayit.webp") center / 100% 100% no-repeat; position: relative; text-align: left; color: inherit; font: inherit; }
+  .lg-kart .ic { position: absolute; left: 0; top: 0; width: 2523px; height: 425px; transform: scale(var(--k, .5)); transform-origin: 0 0; pointer-events: none; filter: url(#lk-yazi); }
+  .lg-kart .ad   { position: absolute; left: 0; width: 2523px; top: 54px;  text-align: center; font-size: 94px; line-height: 1; }
+  .lg-kart .tarih{ position: absolute; left: 0; width: 2523px; top: 176px; text-align: center; font-size: 34px; line-height: 1; opacity: .9; }
+  .lg-kart .sat  { position: absolute; top: 262px; font-size: 56px; line-height: 1; white-space: nowrap; }
+  .lg-kart .sat b { font-weight: 400; margin-right: 22px; }
+  .lg-kart .s1 { right: 1331px; }
+  .lg-kart .s2 { left: 1332px; }
+  .lg-kart .yeni { position: absolute; left: 0; width: 2523px; top: 150px; text-align: center; font-size: 110px; line-height: 1; }
+  .lg-kart:hover, .lg-kart:focus-visible, li.secili .lg-kart { background-image: url("plaka-kayit-hover.webp"); }
+  .lg-liste li .lg-kart:active, .lg-liste li.basili .lg-kart { background-image: url("plaka-kayit-basili.webp"); transform: translateY(.1cqw); }
+  li.silindi { animation: lg-dus .45s ease-in both; }
+  @keyframes lg-dus { to { opacity: 0; transform: translateY(40%) rotate(3deg); } }
 
-  /* Ön plan çalıları: her şeyin üstünde, yapraklar altından geçer */
-  .lk-on-cali {
-    position: absolute;
-    left: 0.000%; top: 55.405%; width: 100.000%;
-    height: auto;
-    pointer-events: none;
-  }
+  /* Kaydırma sağda: Sena'nın çubuğu ray, topuz üstünde */
+  .lg-ray  { position: absolute; left: 82.52%; top: 31.17%; width: 1.39%; height: 40.54%; pointer-events: none;
+    background: url("ray-sena.png") center / 100% 100% no-repeat; filter: drop-shadow(.15cqw .25cqw .2cqw rgba(58,36,16,.45)); }
+  .lg-topuz { position: absolute; left: 82.14%; top: 32.04%; width: 2.15%; height: 13.95%; pointer-events: none;
+    background: url("topuz-doku.webp") center / cover no-repeat; border-radius: .65cqw;
+    box-shadow: .15cqw .25cqw .2cqw rgba(58,36,16,.45), inset 0 .1cqw .2cqw rgba(255,230,190,.35);
+    transition: top .28s cubic-bezier(.3,.9,.35,1); }
+  .lg-topuz::after { content: ""; position: absolute; left: 25%; right: 25%; top: 44%; height: 12%;
+    background: repeating-linear-gradient(to bottom, rgba(90,53,21,.6) 0 .12cqw, transparent .12cqw .4cqw); }
+  .lk-sahne.tek .lg-ray, .lk-sahne.tek .lg-topuz { display: none; }
 
-  .lk-yaprak {
-    position: absolute;
-    top: 0; left: 0;
-    transform-origin: 0 0;
-    will-change: transform;
-    pointer-events: none;
-  }
+  /* Load Game giriş / çıkış */
+  .lg-geri, .lg-liste li, .lg-ray, .lg-topuz { opacity: 0; }
+  .lk-sahne[data-durum="load"] .lg-geri, .lk-sahne[data-durum="load"] .lg-liste li { animation: lk-gelis .7s cubic-bezier(.3,.9,.35,1) both; }
+  .lk-sahne[data-durum="load"] .lg-geri { animation-delay: .05s; }
+  .lk-sahne[data-durum="load"] .lg-liste li:nth-child(1) { animation-delay: .2s; }
+  .lk-sahne[data-durum="load"] .lg-liste li:nth-child(2) { animation-delay: .35s; }
+  .lk-sahne[data-durum="load"] .lg-liste li:nth-child(n+3) { animation-delay: .5s; }
+  .lk-sahne[data-durum="load"] .lg-ray, .lk-sahne[data-durum="load"] .lg-topuz { animation: lg-belir .4s .6s ease-out both; }
+  @keyframes lg-belir { from { opacity: 0; } to { opacity: 1; } }
+  .lk-sahne[data-durum="load-cikis"] .lg-geri, .lk-sahne[data-durum="load-cikis"] .lg-liste li { animation: lk-gidis .5s cubic-bezier(.6,0,.8,.4) both; opacity: 1; }
+  .lk-sahne[data-durum="load-cikis"] .lg-liste li:nth-child(2) { animation-delay: 0s; }
+  .lk-sahne[data-durum="load-cikis"] .lg-liste li:nth-child(1) { animation-delay: .1s; }
+  .lk-sahne[data-durum="load-cikis"] .lg-geri { animation-delay: .2s; }
+  .lk-sahne[data-durum="load-cikis"] .lg-ray, .lk-sahne[data-durum="load-cikis"] .lg-topuz { animation: lg-belir .3s ease-in reverse both; }
+
+  /* ---------- Quit (wireframe 15) ---------- */
+  .q { display: none; }
+  .lk-sahne[data-durum="quit"] .q, .lk-sahne[data-durum="quit-cikis"] .q { display: block; }
+
+  /* Grup: tahta + Yes / No birlikte iner ve kalkar */
+  .q-asili { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+
+  /* Soru plakası: Sena'nın büyük plakası (2802x1214), direğin ortasına asılı; soru üstte, altında küçük satır, Yes / No düz yazı */
+  .q-soru { position: absolute; left: 30.48%; top: 30%; width: 39%; aspect-ratio: 2802 / 1214;
+    background: url("plaka-soru.webp") center / 100% 100% no-repeat;
+    filter: drop-shadow(.2cqw .45cqw .35cqw rgba(40,22,8,.5)); }
+  .q-soru .ic { position: absolute; left: 0; top: 0; width: 1598px; height: 692px; transform: scale(var(--k, .5)); transform-origin: 0 0; filter: url(#lk-yazi); }
+  .q-soru .metin { position: absolute; left: 0; width: 1598px; top: 140px; text-align: center; font-size: 104px; line-height: 1; white-space: nowrap; }
+  .q-soru .alt { position: absolute; left: 0; width: 1598px; top: 268px; text-align: center; font-size: 46px; line-height: 1; white-space: nowrap; opacity: .82; }
+
+  /* Yes / No: plakanın alt üçte birinde düz yazı; hover ve odakta parlar ve hafif büyür, basılınca iner */
+  .q-btn { position: absolute; top: 46%; width: 14%; height: 5.6cqw; margin: 0; padding: 0; border: 0; cursor: pointer; outline: none;
+    pointer-events: auto; color: inherit; font: inherit; background: none; display: flex; align-items: center; justify-content: center;
+    opacity: .78; transition: opacity .15s, transform .15s; }
+  .q-btn .lk-yazi { font-size: 94px; }
+  .q-evet { left: 33.3%; }
+  .q-hayir { left: 52.7%; }
+  .q-btn:hover, .q-btn:focus, .q-btn.secili { opacity: 1; transform: scale(1.1); }
+  .q-btn:hover .lk-yazi, .q-btn:focus .lk-yazi, .q-btn.secili .lk-yazi { text-shadow: 0 0 18px rgba(255,236,200,.55); }
+  .q-btn:active, .q-btn.basili { transform: scale(1.04) translateY(.15cqw); opacity: .9; }
+
+  /* Giriş: grup menü plakaları gibi yukarıdan düşer; çıkış: yukarı kalkar */
+  .lk-sahne[data-durum="quit"] .q-asili { animation: lk-gelis .7s cubic-bezier(.3,.9,.35,1) .05s both; transform-origin: 50% 20%; }
+  .lk-sahne[data-durum="quit-cikis"] .q-asili { animation: lk-gidis .5s cubic-bezier(.6,0,.8,.4) both; opacity: 1; }
+  .lk-sahne[data-durum="quit"] .q-btn { animation: q-belir .4s .55s ease-out backwards; }
+  .lk-sahne[data-durum="quit-cikis"] .q-btn { animation: lg-belir .2s ease-in reverse both; }
+  @keyframes q-belir { from { opacity: 0; } to { opacity: .78; } }
+
+  /* ---------- Settings (wireframe 14) ---------- */
+  .s { display: none; }
+  .lk-sahne[data-durum="settings"] .s, .lk-sahne[data-durum="settings-cikis"] .s { display: block; }
+  .s-asili { position: absolute; inset: 0; pointer-events: none; }
+  /* Back: Load Game'deki Back plakası, aynı yerde; plakayla birlikte iner */
+  .s .lg-geri { opacity: 1; pointer-events: auto; top: 17.3%; }
+  /* Ayar plakası: Sena'nın büyük tahtası, oran korunur; Back'in altında (çakışmaz), sahnenin %52'si → 1040x450 sahne px */
+  .s-plaka { position: absolute; left: 24%; top: 31%; width: 52%; aspect-ratio: 2802 / 1214; pointer-events: auto;
+    background: url("plaka-soru.webp") center / 100% 100% no-repeat;
+    filter: drop-shadow(.2cqw .45cqw .35cqw rgba(40,22,8,.5)); }
+  /* Kadraj 2212x958 px (plaka %54 iken); %52'de ek 0.963 ölçek; --k ile ölçeklenir */
+  .s-plaka .ic { position: absolute; left: 0; top: 0; width: 2212px; height: 958px; transform: scale(calc(var(--k, .5) * .963)); transform-origin: 0 0; }
+  /* "Settings" başlığı yok (Sena, 2 Aralık), içerik yukarıdan başlar. Yazı filtresi (dalgalı kenar) başlıklarda: Sound, Controls & Display ve satır başlıkları (Music, Effects...); değerler düz */
+  /* Bölüm başlığı: büyük, altında çizgi; seçenekler küçük ve soluk → hiyerarşi */
+  .s-sutun-baslik { position: absolute; top: 92px; font-size: 68px; line-height: 1; white-space: nowrap; letter-spacing: .02em; padding-bottom: 10px;
+    border-bottom: 4px solid rgba(247,226,193,.45); filter: url(#lk-yazi); -webkit-font-smoothing: antialiased; }
+  .s-sol .s-sutun-baslik { left: 150px; }
+  .s-sag .s-sutun-baslik { left: 1150px; }
+  /* Sütun kutuları fareyi yutmasın: iki sütun aynı alanı kaplar, yalnızca satırlar etkileşimli */
+  .s-sutun { position: absolute; top: 0; left: 0; width: 2212px; height: 958px; pointer-events: none; }
+  .s-satir { position: absolute; height: 92px; width: 960px; outline: none; cursor: default; pointer-events: auto; }
+  .s-sol .s-satir { left: 110px; }
+  .s-sag .s-satir { left: 1110px; }
+  .s-satir:nth-child(2) { top: 206px; } .s-satir:nth-child(3) { top: 324px; } .s-satir:nth-child(4) { top: 442px; }
+  .s-satir:nth-child(5) { top: 560px; } .s-satir:nth-child(6) { top: 678px; }
+  .s-etiket { position: absolute; left: 40px; top: 20px; font-size: 50px; line-height: 1; white-space: nowrap; opacity: .72; letter-spacing: .01em; transition: opacity .15s; filter: url(#lk-yazi); -webkit-font-smoothing: antialiased; }
+  .s-sol .s-satir[data-tip="buton"] .s-btn { filter: url(#lk-yazi); -webkit-font-smoothing: antialiased; }
+  /* Seçili satır: etiket parlak; filiz işareti istenmedi (Sena, 2 Aralık) */
+  .s-satir.secili .s-etiket, .s-satir:hover .s-etiket { opacity: 1; text-shadow: 0 0 14px rgba(255,236,200,.5); }
+  .s-denetim { position: absolute; left: 440px; top: 0; width: 520px; height: 92px; }
+  .s-sol .s-denetim { left: 400px; }
+  /* Kaydırıcı: Sena'nın ray kesiti yatay, topuz Load Game topuzu */
+  .s-kaydirici { position: absolute; left: 0; top: 0; width: 400px; height: 92px; cursor: pointer; }
+  .s-ray { position: absolute; left: 0; top: 34px; width: 400px; height: 24px; }
+  .s-ray-img { position: absolute; left: 50%; top: 50%; width: 24px; height: 400px; transform: translate(-50%,-50%) rotate(-90deg);
+    background: url("ray-sena.png") center / 100% 100% no-repeat; filter: drop-shadow(2px 3px 2px rgba(58,36,16,.45)); }
+  .s-dolu { position: absolute; left: 4px; top: 40px; height: 12px; width: calc(var(--v) * 3.92px); border-radius: 6px;
+    background: rgba(247,226,193,.55); box-shadow: 0 0 10px rgba(255,230,190,.35); }
+  .s-topuz { position: absolute; top: 12px; width: 52px; height: 66px; left: calc(var(--v) * 4px - 26px); border-radius: 14px;
+    background: url("topuz-doku.webp") center / cover no-repeat;
+    box-shadow: 3px 5px 4px rgba(58,36,16,.45), inset 0 2px 4px rgba(255,230,190,.35); transition: left .08s; }
+  .s-topuz::after { content: ""; position: absolute; left: 25%; right: 25%; top: 42%; height: 16%;
+    background: repeating-linear-gradient(to bottom, rgba(90,53,21,.6) 0 2px, transparent 2px 7px); }
+  .s-sayi { position: absolute; left: 430px; top: 26px; font-size: 42px; line-height: 1; opacity: .8; }
+  /* Seçim: ‹ değer › */
+  .s-sec { position: absolute; left: 0; top: 0; width: 520px; height: 92px; display: flex; align-items: center; }
+  .s-ok { width: 64px; height: 92px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; outline: none;
+    font-size: 66px; line-height: 1; opacity: .6; transition: opacity .15s, transform .1s; }
+  .s-ok:hover { opacity: 1; } .s-ok:active, .s-ok.basili { transform: translateY(4px); }
+  .s-deger { width: 380px; text-align: center; font-size: 50px; line-height: 1; white-space: nowrap; }
+  /* Anahtar: oyuk ray + topuz, sağda On / Off */
+  .s-anahtar { position: absolute; left: 0; top: 18px; width: 140px; height: 56px; border-radius: 28px; cursor: pointer;
+    background: rgba(60,35,10,.55); box-shadow: inset 0 3px 6px rgba(30,15,5,.6); }
+  .s-anahtar .s-topuz { top: -6px; left: 2px; width: 68px; height: 68px; border-radius: 50%; transition: left .15s; }
+  .s-anahtar.acik .s-topuz { left: 70px; }
+  /* Açık hal: kaydırıcı dolgusuyla aynı açık krem (Sena, 2 Aralık) */
+  .s-anahtar.acik { background: rgba(247,226,193,.55); box-shadow: inset 0 3px 6px rgba(30,15,5,.35); }
+  .s-anahtar-yazi { position: absolute; left: 170px; top: 26px; font-size: 44px; line-height: 1; opacity: .85; }
+  /* İki parça: Keyboard / Controller */
+  .s-parcalar { position: absolute; left: 0; top: 0; height: 92px; display: flex; align-items: center; gap: 44px; }
+  .s-parca { margin: 0; padding: 0 6px 6px; border: 0; border-bottom: 5px solid transparent; background: none; color: inherit; font: inherit; cursor: pointer; outline: none;
+    font-size: 46px; line-height: 1; opacity: .5; transition: opacity .15s; }
+  .s-parca:hover { opacity: .85; }
+  .s-parca.secili { opacity: 1; border-bottom-color: rgba(247,226,193,.8); text-shadow: 0 0 14px rgba(255,236,200,.5); }
+  /* Düz yazı buton: Edit ›, Reset defaults (Quit'teki Yes / No dili) */
+  .s-btn { position: absolute; left: 0; top: 0; height: 92px; margin: 0; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; outline: none;
+    font-size: 50px; line-height: 1; white-space: nowrap; opacity: .78; transition: opacity .15s, transform .15s; transform-origin: 0 50%; }
+  .s-btn:hover, .s-satir.secili .s-btn { opacity: 1; transform: scale(1.06); text-shadow: 0 0 14px rgba(255,236,200,.5); }
+  .s-btn:active, .s-btn.basili { transform: scale(1.02) translateY(4px); }
+  /* Reset defaults: satırlardan ayrı, sol altta tek başına, çerçeveli küçük plaka (buton olduğu belli olsun; Sena, 2 Aralık) */
+  .s-sol .s-satir[data-tip="buton"] { top: 690px; }
+  .s-sol .s-satir[data-tip="buton"] .s-etiket { display: none; }
+  .s-sol .s-satir[data-tip="buton"] .s-denetim { left: 30px; }
+  .s-sol .s-satir[data-tip="buton"] .s-btn { top: 6px; height: auto; padding: 16px 34px 14px; font-size: 42px; opacity: .85;
+    border: 4px solid rgba(247,226,193,.5); border-radius: 12px; background: none; }
+  /* Hover / seçili: oyuk zemin ve parlak çerçeve (Sena'nın seçtiği hal) */
+  .s-sol .s-satir[data-tip="buton"] .s-btn:hover, .s-sol .s-satir[data-tip="buton"].secili .s-btn { border-color: rgba(247,226,193,.9); background: rgba(60,35,10,.22); box-shadow: inset 0 2px 6px rgba(30,15,5,.35); transform: scale(1.03); }
+  .s-sol .s-satir[data-tip="buton"] .s-btn:active, .s-sol .s-satir[data-tip="buton"] .s-btn.basili { transform: scale(1.0) translateY(4px); }
+
+  /* Giriş / çıkış Load Game ile aynı sırada (Sena, 2 Aralık): önce Back düşer, tahta .15 s sonra; çıkışta tahta önce, Back son */
+  .s-plaka { opacity: 0; transform-origin: 50% 20%; }
+  .lk-sahne[data-durum="settings"] .lg-geri { animation: lk-gelis .7s cubic-bezier(.3,.9,.35,1) .05s both; }
+  .lk-sahne[data-durum="settings"] .s-plaka { animation: lk-gelis .7s cubic-bezier(.3,.9,.35,1) .2s both; }
+  .lk-sahne[data-durum="settings"] .s-plaka .ic { animation: lg-belir .4s .65s ease-out backwards; }
+  .lk-sahne[data-durum="settings-cikis"] .s-plaka { animation: lk-gidis .5s cubic-bezier(.6,0,.8,.4) both; opacity: 1; }
+  .lk-sahne[data-durum="settings-cikis"] .s-plaka .ic { animation: lg-belir .2s ease-in reverse both; }
+  .lk-sahne[data-durum="settings-cikis"] .lg-geri { animation: lk-gidis .5s cubic-bezier(.6,0,.8,.4) .2s both; opacity: 1; }
+
+  /* Yükleme: kısa karartma */
+  .lg-perde { position: absolute; inset: 0; z-index: 2; background: #120a04; opacity: 0; pointer-events: none; transition: opacity .8s; }
+  .lk-sahne.gecis .lg-perde { opacity: 1; }
+  .lg-mesaj { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%,-50%); font-size: 2.6cqw; opacity: 0; transition: opacity .5s .6s; pointer-events: none; }
+  .lk-sahne.gecis .lg-mesaj { opacity: 1; }
 
   @media (prefers-reduced-motion: reduce) {
     .lk-yaprak { display: none; }
-    .lk-menu li, .lk-fener { animation: none; }
-    .lk-menu li { opacity: 1; }
+    .lk-menu li, .lk-fener, .lg-geri, .lg-liste li, .lg-ray, .lg-topuz, .q-asili, .q-btn, .s-plaka, .s-plaka .ic { animation: none !important; opacity: 1; }
+    .lg-liste, .lg-topuz { transition: none; }
   }
 </style>
 </head>
 <body>
 
-
-<!-- Yazı filtresi: Figma'dan gelen label.svg'nin filtresi (iç gölge, doku, noise) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="lk-yazi" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
     <feFlood flood-opacity="0" result="BackgroundImageFix"/>
@@ -190,206 +321,513 @@
     <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0"/>
     <feBlend mode="multiply" in2="shape" result="effect1_innerShadow"/>
     <feTurbulence type="fractalNoise" baseFrequency="0.25 0.25" numOctaves="3" seed="6603"/>
-    <feDisplacementMap id="lk-yer" in="effect1_innerShadow" scale="9.2" xChannelSelector="R" yChannelSelector="G" result="displacedImage"/>
-    <feMerge result="effect2_texture"><feMergeNode in="displacedImage"/></feMerge>
-    <feTurbulence id="lk-gren-doku" type="fractalNoise" baseFrequency="2 2" stitchTiles="stitch" numOctaves="3" result="noise" seed="8348"/>
-    <feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise"/>
-    <feComponentTransfer in="alphaNoise" result="coloredNoise1">
-      <feFuncA type="discrete" tableValues="1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"/>
-    </feComponentTransfer>
-    <feComposite operator="in" in2="effect2_texture" in="coloredNoise1" result="noise1Clipped"/>
-    <feFlood id="lk-gren-renk" flood-color="#C7AA87" result="color1Flood"/>
-    <feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1"/>
-    <feMerge><feMergeNode in="effect2_texture"/><feMergeNode in="color1"/></feMerge>
+    <feDisplacementMap id="lk-yer" in="effect1_innerShadow" scale="4.6" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
 </svg>
 
-<div class="lk-sahne" id="lk-sahne">
+<div class="lk-sahne" id="lk-sahne" data-durum="menu">
   <div class="lk-yaprak-arka" id="lk-yaprak-arka"></div>
   <div class="lk-fener"></div>
   <img class="lk-direk" src="direk.png" alt="">
+
   <ul class="lk-menu" id="lk-menu">
-    <li><button class="lk-btn" type="button"><span>New Game</span></button></li>
-    <li><button class="lk-btn" type="button"><span>Load Game</span></button></li>
-    <li><button class="lk-btn" type="button"><span>Settings</span></button></li>
-    <li><button class="lk-btn" type="button"><span>Quit</span></button></li>
+    <li><button class="lk-btn" type="button" data-eylem="new"><span class="lk-yazi">New Game</span></button></li>
+    <li><button class="lk-btn" type="button" data-eylem="load"><span class="lk-yazi">Load Game</span></button></li>
+    <li><button class="lk-btn" type="button" data-eylem="settings"><span class="lk-yazi">Settings</span></button></li>
+    <li><button class="lk-btn" type="button" data-eylem="quit"><span class="lk-yazi">Quit</span></button></li>
   </ul>
-  <div class="lk-kose lk-kose-sol">v0.1</div>
-  <div class="lk-kose lk-kose-sag" id="lk-tus">
-    <span><kbd id="lk-tus-sec">Enter</kbd>Select</span>
-    <span><kbd id="lk-tus-geri">Esc</kbd>Back</span>
+
+  <div class="lg">
+    <button class="lg-geri" id="lg-geri" type="button"><span class="lk-yazi">Back</span></button>
+    <div class="lg-pencere" id="lg-pencere"><ul class="lg-liste" id="lg-liste"></ul></div>
+    <div class="lg-ray"></div>
+    <div class="lg-topuz" id="lg-topuz"></div>
   </div>
+
+  <div class="q">
+    <div class="q-asili">
+      <div class="q-soru"><div class="ic"><div class="metin">Leaving the forest?</div><div class="alt">The lanterns will wait for you.</div></div></div>
+      <button class="q-btn q-evet" id="q-evet" type="button"><span class="lk-yazi">Yes</span></button>
+      <button class="q-btn q-hayir" id="q-hayir" type="button"><span class="lk-yazi">No</span></button>
+    </div>
+  </div>
+
+  <div class="s">
+    <div class="s-asili">
+      <button class="lg-geri" id="s-geri" type="button"><span class="lk-yazi">Back</span></button>
+      <div class="s-plaka"><div class="ic" id="s-ic">
+        <div class="s-sutun s-sol">
+          <div class="s-sutun-baslik">Sound</div>
+          <div class="s-satir" tabindex="-1" data-tip="kaydirici" data-ad="muzik"><span class="s-etiket">Music</span>
+            <div class="s-denetim"><div class="s-kaydirici"><div class="s-ray"><div class="s-ray-img"></div></div><div class="s-dolu"></div><div class="s-topuz"></div></div><span class="s-sayi"></span></div></div>
+          <div class="s-satir" tabindex="-1" data-tip="kaydirici" data-ad="efekt"><span class="s-etiket">Effects</span>
+            <div class="s-denetim"><div class="s-kaydirici"><div class="s-ray"><div class="s-ray-img"></div></div><div class="s-dolu"></div><div class="s-topuz"></div></div><span class="s-sayi"></span></div></div>
+          <div class="s-satir" tabindex="-1" data-tip="secim" data-ad="dil"><span class="s-etiket">Language</span>
+            <div class="s-denetim"><div class="s-sec"><button class="s-ok" type="button" data-yon="-1">‹</button><span class="s-deger"></span><button class="s-ok" type="button" data-yon="1">›</button></div></div></div>
+          <div class="s-satir" tabindex="-1" data-tip="buton" data-ad="sifirla"><span class="s-etiket">Reset</span>
+            <div class="s-denetim"><button class="s-btn" type="button">Reset defaults</button></div></div>
+        </div>
+        <div class="s-sutun s-sag">
+          <div class="s-sutun-baslik">Controls &amp; Display</div>
+          <div class="s-satir" tabindex="-1" data-tip="parca" data-ad="sema"><span class="s-etiket">Control scheme</span>
+            <div class="s-denetim"><div class="s-parcalar"><button class="s-parca" type="button" data-deger="0">Keyboard</button><button class="s-parca" type="button" data-deger="1">Controller</button></div></div></div>
+          <div class="s-satir" tabindex="-1" data-tip="buton" data-ad="tuslar"><span class="s-etiket">Key bindings</span>
+            <div class="s-denetim"><button class="s-btn" type="button">Edit ›</button></div></div>
+          <div class="s-satir" tabindex="-1" data-tip="anahtar" data-ad="titresim"><span class="s-etiket">Vibration</span>
+            <div class="s-denetim"><div class="s-anahtar"><div class="s-topuz"></div></div><span class="s-anahtar-yazi"></span></div></div>
+          <div class="s-satir" tabindex="-1" data-tip="anahtar" data-ad="tamekran"><span class="s-etiket">Fullscreen</span>
+            <div class="s-denetim"><div class="s-anahtar"><div class="s-topuz"></div></div><span class="s-anahtar-yazi"></span></div></div>
+          <div class="s-satir" tabindex="-1" data-tip="secim" data-ad="cozunurluk"><span class="s-etiket">Resolution</span>
+            <div class="s-denetim"><div class="s-sec"><button class="s-ok" type="button" data-yon="-1">‹</button><span class="s-deger"></span><button class="s-ok" type="button" data-yon="1">›</button></div></div></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="lk-kose lk-kose-sol">v0.1</div>
+  <div class="lk-kose lk-kose-sag">
+    <span data-menu><kbd data-tus="a">Enter</kbd>Select</span>
+    <span data-load><kbd data-tus="a">Enter</kbd>Load</span>
+    <span data-load><kbd data-tus="x">Del</kbd>Delete</span>
+    <span data-load><kbd data-tus="b">Esc</kbd>Back</span>
+    <span data-quit><kbd data-tus="a">Enter</kbd>Select</span>
+    <span data-quit><kbd data-tus="b">Esc</kbd>No</span>
+    <span data-settings><kbd data-tus="✛">‹ ›</kbd>Change</span>
+    <span data-settings><kbd data-tus="a">Enter</kbd>Select</span>
+    <span data-settings><kbd data-tus="b">Esc</kbd>Back</span>
+  </div>
+
   <div class="lk-yaprak-on" id="lk-yaprak-on"></div>
-  <img class="lk-on-cali" src="on-cali.webp" alt="">
+  <img class="lk-on-cali" src="on-cali-ayna.webp" alt="">
+  <div class="lg-perde"></div>
+  <div class="lg-mesaj" id="lg-mesaj"></div>
 </div>
 
 <script>
 (function () {
-  var AYAR = {
-    adet: 6,             // ekrandaki yaprak sayısı
-    kaynak: "yaprak.png",
-    boyMin: 0.3,         // yaprak ölçeği (1 = 130px orijinal, sahne 2000px genişken)
-    boyMax: 0.55,
-    yatayMin: 45,        // sağdan sola kayma hızı, px/sn (sahne 2000px genişken)
-    yatayMax: 80,
-    dusmeMin: 12,        // aşağı inme hızı, px/sn
-    dusmeMax: 25,
-    dalga: 14            // yukarı aşağı hafif dalgalanma, px
-  };
-
   var sahne = document.getElementById("lk-sahne");
-  var yapraklar = [];
+  var KAYITLAR = [
+    { ad: "save 5", tarih: "01/12/26", sure: "06:40", fener: "19 of 30" },
+    { ad: "save 4", tarih: "28/11/26", sure: "04:02", fener: "12 of 30" },
+    { ad: "save 3", tarih: "21/11/26", sure: "02:10", fener: "7 of 30" },
+    { ad: "save 2", tarih: "19/11/26", sure: "01:13", fener: "3 of 30" },
+    { ad: "save 1", tarih: "18/11/26", sure: "00:25", fener: "1 of 30" }
+  ];
+  var GORUNEN = 2, PITCH = 425;     // kart aralığı = kart yüksekliği, bindirme yok (kadraj px)
 
-  function olcekAyarla() {            // yazı ölçeği: sahne / 4096 (Figma tuvali 2x)
+  // ---- ölçek ----
+  function olcekAyarla() {
     var k = sahne.clientWidth / 4096;
     sahne.style.setProperty("--k", k.toFixed(4));
-    efektAyarla(k);
-  }
-  // Yazı efekti (kenar titremesi + gren) Figma ölçeğinde tasarlandı; sahne küçülünce gren piksel altına inip
-  // benek oluyor, titreme sıkışıp okumayı zorlaştırıyordu. 1920 px sahnede (k = 0.47) tasarlandığı gibi; daha
-  // küçükte titreme azalır, gren dokusu ekranda aynı iriliği korusun diye sıklığı düşer, rengi biraz saydamlaşır.
-  // Kapsam (%51) hep aynı: kapsamı kısmak dokuyu birkaç lekeye çeviriyordu.
-  var GREN = 0;   // gren (noktalı doku) opaklığı, 0-1. Sena 30 Kasım: kapalı; geri istersen 0.5 gibi bir değer ver
-  function efektAyarla(k) {
-    var f = Math.max(0.4, Math.min(1, k / 0.47));
-    document.getElementById("lk-yer").setAttribute("scale", (9.2 * f).toFixed(2));
-    var sik = (2 * f).toFixed(2);
-    document.getElementById("lk-gren-doku").setAttribute("baseFrequency", sik + " " + sik);
-    document.getElementById("lk-gren-renk").setAttribute("flood-opacity", (GREN * (0.55 + 0.45 * f)).toFixed(2));
+    document.getElementById("lk-yer").setAttribute("scale", (4.6 * Math.max(0.4, Math.min(1, k / 0.47))).toFixed(2));
   }
   olcekAyarla();
 
-  // Açılış animasyonu bir kez başlar. Tek başına: sahne görünür olunca (en az yarısı ekranda).
-  // Bir sayfaya gömülüyken (iframe): üst sayfa "lk-basla" mesajı gönderince; yüklenince üst sayfaya "lk-yuklendi" der.
-  function hazirla() { sahne.classList.add("lk-hazir"); }
-  if (window.parent !== window) {
-    window.addEventListener("message", function (e) { if (e.data === "lk-basla") hazirla(); });
-    try { window.parent.postMessage("lk-yuklendi", "*"); } catch (e) {}
-  } else if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (girdiler) {
-      if (girdiler.some(function (g) { return g.isIntersecting; })) { hazirla(); io.disconnect(); }
-    }, { threshold: 0.5 });
-    io.observe(sahne);
-  } else { hazirla(); }
+  // ---- durum: menu | menu-cikis | load | load-cikis | quit | quit-cikis | settings | settings-cikis ----
+  function durum() { return sahne.dataset.durum; }
+  function durumVer(d) { sahne.dataset.durum = d; }
 
+  var menuBtns = Array.prototype.slice.call(document.querySelectorAll(".lk-btn"));
+  var geri = document.getElementById("lg-geri");
+  var liste = document.getElementById("lg-liste");
+  var topuz = document.getElementById("lg-topuz");
+  var mesaj = document.getElementById("lg-mesaj");
+  var qEvet = document.getElementById("q-evet"), qHayir = document.getElementById("q-hayir");
+
+  function bas(el, sonra) { el.classList.add("basili"); setTimeout(function () { el.classList.remove("basili"); sonra && sonra(); }, 140); }
+
+  // Menü → Load Game / Quit: plakalar kalkar (0.3 s gecikme + 0.5 s), sonra yeni ekran düşer
+  function loadAc() {
+    if (durum() !== "menu") return;
+    durumVer("menu-cikis");
+    setTimeout(function () { durumVer("load"); kaydir(); secimiGoster(0, true); }, 750);
+  }
+  function quitAc() {
+    if (durum() !== "menu") return;
+    durumVer("menu-cikis");
+    setTimeout(function () { durumVer("quit"); qSec(qHayir); }, 750);
+  }
+  function settingsAc() {
+    if (durum() !== "menu") return;
+    durumVer("menu-cikis");
+    setTimeout(function () { durumVer("settings"); sSec(0, true); }, 750);
+  }
+  // Load Game / Quit → menü: tersi, seçim geldiği plakada kalır
+  function menuDon() {
+    var d = durum();
+    if (d === "load") {
+      durumVer("load-cikis");
+      setTimeout(function () { durumVer("menu"); menuBtns[1].focus({ preventScroll: true }); }, 650);
+    } else if (d === "quit") {
+      durumVer("quit-cikis");
+      setTimeout(function () { durumVer("menu"); menuBtns[3].focus({ preventScroll: true }); }, 650);
+    } else if (d === "settings") {
+      durumVer("settings-cikis");
+      setTimeout(function () { durumVer("menu"); menuBtns[2].focus({ preventScroll: true }); }, 650);
+    }
+  }
+  // Quit → Yes: perde iner, "Leaving the forest..." (oyunda kapanır; prototipte menüye döner)
+  function cik() {
+    calSes("sec");
+    mesaj.textContent = "Leaving the forest...";
+    sahne.classList.add("gecis");
+    setTimeout(function () { durumVer("menu"); menuBtns[3].focus({ preventScroll: true }); }, 1200);
+    setTimeout(function () { sahne.classList.remove("gecis"); }, 2600);
+    console.log("quit");
+  }
+
+  // New Game (wireframe 12): doğrudan oyun; perde iner, "A new journey begins..." (Load Game'deki + New Game ile aynı), prototipte menüye döner
+  function yeniOyun() {
+    if (durum() !== "menu") return;
+    mesaj.textContent = "A new journey begins...";
+    sahne.classList.add("gecis");
+    setTimeout(function () { sahne.classList.remove("gecis"); }, 2600);
+    console.log("new game");
+  }
+  menuBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      calSes("sec");
+      if (b.dataset.eylem === "new") yeniOyun();
+      else if (b.dataset.eylem === "load") loadAc();
+      else if (b.dataset.eylem === "quit") quitAc();
+      else if (b.dataset.eylem === "settings") settingsAc();
+      else console.log("menu:", b.dataset.eylem);
+    });
+    b.addEventListener("pointerenter", function () { hoverSes(b); });
+    b.addEventListener("focus", function () { hoverSes(b); });
+    b.addEventListener("pointerleave", function () { sonHover = null; });
+  });
+  geri.addEventListener("click", function () { calSes("sec"); menuDon(); });
+  geri.addEventListener("pointerenter", function () { hoverSes(geri); });
+  qEvet.addEventListener("click", function () { if (durum() === "quit") cik(); });
+  qHayir.addEventListener("click", function () { calSes("sec"); menuDon(); });
+  [qEvet, qHayir].forEach(function (b) {
+    b.addEventListener("pointerenter", function () { hoverSes(b); qSec(b); });
+    b.addEventListener("focus", function () { hoverSes(b); qSec(b); });
+    b.addEventListener("pointerleave", function () { sonHover = null; });
+  });
+  // Seçili düz yazı: odak + .secili (pencere odaksızken de görünsün, controller için)
+  function qSec(b) { qEvet.classList.toggle("secili", b === qEvet); qHayir.classList.toggle("secili", b === qHayir); if (document.activeElement !== b) b.focus({ preventScroll: true }); }
+  function qOdak() { return qEvet.classList.contains("secili") ? qEvet : qHayir; }
+  function qDiger() { qSec(qOdak() === qEvet ? qHayir : qEvet); }
+
+
+  // ---- Settings (wireframe 14): satır listesi, değerler, denetimler ----
+  var DILLER = ["English", "Türkçe", "Deutsch", "Español"], COZUNURLUKLER = ["1280 × 720", "1600 × 900", "1920 × 1080", "2560 × 1440"];
+  var S_VARSAYILAN = { muzik: 70, efekt: 45, dil: 0, sema: 0, titresim: true, tamekran: true, cozunurluk: 2 };
+  var sAyar = JSON.parse(JSON.stringify(S_VARSAYILAN)), sIdx = 0;
+  var sSatirlar = Array.prototype.slice.call(document.querySelectorAll(".s-satir"));
+  var sGeri = document.getElementById("s-geri");
+  function sSatir() { return sSatirlar[sIdx]; }
+  function sSec(i, odakla) {
+    sIdx = (i + sSatirlar.length) % sSatirlar.length;
+    sSatirlar.forEach(function (r, j) { r.classList.toggle("secili", j === sIdx); });
+    if (odakla !== false && document.activeElement !== sSatir()) sSatir().focus({ preventScroll: true });
+  }
+  function sCiz() {
+    sSatirlar.forEach(function (r) {
+      var ad = r.dataset.ad, tip = r.dataset.tip, v = sAyar[ad];
+      if (tip === "kaydirici") { r.querySelector(".s-kaydirici").style.setProperty("--v", v); r.querySelector(".s-sayi").textContent = v; }
+      else if (tip === "secim") { r.querySelector(".s-deger").textContent = (ad === "dil" ? DILLER : COZUNURLUKLER)[v]; }
+      else if (tip === "anahtar") { r.querySelector(".s-anahtar").classList.toggle("acik", v); r.querySelector(".s-anahtar-yazi").textContent = v ? "On" : "Off"; }
+      else if (tip === "parca") { r.querySelectorAll(".s-parca").forEach(function (p) { p.classList.toggle("secili", +p.dataset.deger === v); }); }
+    });
+  }
+  function sKoy(ad, v) { sAyar[ad] = v; sCiz(); calSes("sec"); console.log("settings:", ad, v); }
+  // Sol / sağ: değeri değiştirir; buton satırında öteki sütuna geçer
+  function sDegistir(yon) {
+    var r = sSatir(), ad = r.dataset.ad, tip = r.dataset.tip, v = sAyar[ad];
+    if (tip === "kaydirici") { var nv = Math.max(0, Math.min(100, v + yon * 5)); if (nv !== v) sKoy(ad, nv); }
+    else if (tip === "secim") { var n = (ad === "dil" ? DILLER : COZUNURLUKLER).length; sKoy(ad, (v + yon + n) % n); }
+    else if (tip === "anahtar") { sKoy(ad, !v); }
+    else if (tip === "parca") { if ((yon > 0) !== !!v) sKoy(ad, yon > 0 ? 1 : 0); }
+    else { var SOL_N = document.querySelectorAll(".s-sol .s-satir").length, sol = r.parentNode.classList.contains("s-sol");
+      var hedef = sol ? Math.min(sIdx + SOL_N, sSatirlar.length - 1) : Math.min(sIdx - SOL_N, SOL_N - 1);
+      if (hedef !== sIdx) { hoverSes(sSatirlar[hedef]); sSec(hedef); } }
+  }
+  // Enter / A: butonu basar, anahtarı çevirir, seçimi ilerletir
+  function sEtkinlestir() {
+    var r = sSatir(), tip = r.dataset.tip;
+    if (tip === "buton") { var b = r.querySelector(".s-btn"); bas(b, function () { b.click(); }); }
+    else if (tip === "anahtar" || tip === "secim" || tip === "parca") sDegistir(1);
+  }
+  function sVarsayilan() { sAyar = JSON.parse(JSON.stringify(S_VARSAYILAN)); sCiz(); calSes("sec"); console.log("settings: reset"); }
+  sSatirlar.forEach(function (r, i) {
+    r.addEventListener("pointerenter", function () { if (durum() !== "settings") return; hoverSes(r); sSec(i); });
+    // Fare ayrılınca seçili görünüm kalkar (hover gibi); sIdx kalır, ok tuşu / dpad aynı satırdan sürer
+    r.addEventListener("pointerleave", function () { sonHover = null; r.classList.remove("secili"); });
+    var ad = r.dataset.ad, tip = r.dataset.tip;
+    if (tip === "kaydirici") {
+      var k = r.querySelector(".s-kaydirici"), ray = r.querySelector(".s-ray"), surukle = false;
+      function konumdan(e) { var rc = ray.getBoundingClientRect(); return Math.round(Math.max(0, Math.min(100, (e.clientX - rc.left) / rc.width * 100)) / 5) * 5; }
+      k.addEventListener("pointerdown", function (e) { surukle = true; k.setPointerCapture(e.pointerId); var nv = konumdan(e); if (nv !== sAyar[ad]) sKoy(ad, nv); });
+      k.addEventListener("pointermove", function (e) { if (!surukle) return; var nv = konumdan(e); if (nv !== sAyar[ad]) { sAyar[ad] = nv; sCiz(); } });
+      k.addEventListener("pointerup", function () { surukle = false; console.log("settings:", ad, sAyar[ad]); });
+      k.addEventListener("lostpointercapture", function () { surukle = false; });
+    } else if (tip === "secim") {
+      r.querySelectorAll(".s-ok").forEach(function (ok) { ok.addEventListener("click", function () { sSec(i); sDegistir(+ok.dataset.yon); }); });
+    } else if (tip === "anahtar") {
+      r.querySelector(".s-anahtar").addEventListener("click", function () { sSec(i); sKoy(ad, !sAyar[ad]); });
+    } else if (tip === "parca") {
+      r.querySelectorAll(".s-parca").forEach(function (p) { p.addEventListener("click", function () { sSec(i); if (sAyar[ad] !== +p.dataset.deger) sKoy(ad, +p.dataset.deger); }); });
+    } else if (tip === "buton") {
+      var b = r.querySelector(".s-btn");
+      b.addEventListener("click", function () {
+        sSec(i);
+        if (ad === "sifirla") sVarsayilan();
+        else { calSes("sec"); console.log("settings: key bindings (prototipte yok)"); }
+      });
+    }
+  });
+  sGeri.addEventListener("click", function () { if (durum() === "settings") { calSes("sec"); menuDon(); } });
+  sGeri.addEventListener("pointerenter", function () { hoverSes(sGeri); });
+  sGeri.addEventListener("pointerleave", function () { sonHover = null; });
+  sCiz();
+
+  // ---- Load Game listesi ----
+  function kur() {
+    liste.innerHTML = "";
+    KAYITLAR.forEach(function (k) {
+      var li = document.createElement("li");
+      li.innerHTML = '<button class="lg-kart" type="button"><div class="ic">' +
+        '<div class="ad">' + k.ad + '</div><div class="tarih">' + k.tarih + '</div>' +
+        '<div class="sat s1"><b>Play Time:</b>' + k.sure + '</div>' +
+        '<div class="sat s2"><b>Lanterns Lit:</b>' + k.fener + '</div></div></button>';
+      li.dataset.tur = "kayit"; liste.appendChild(li);
+    });
+    var yeni = document.createElement("li");
+    yeni.innerHTML = '<button class="lg-kart" type="button"><div class="ic"><div class="yeni">+ New Game</div></div></button>';
+    yeni.dataset.tur = "yeni"; liste.appendChild(yeni);
+    kartlar().forEach(function (li) {
+      var b = li.querySelector("button");
+      b.addEventListener("click", function () { secimiGoster(kartlar().indexOf(li)); yukle(li); });
+      b.addEventListener("pointerenter", function () { hoverSes(b); secimiGoster(kartlar().indexOf(li)); });
+      b.addEventListener("pointerleave", function () { sonHover = null; });
+      b.addEventListener("focus", function () { hoverSes(b); });
+    });
+  }
+  var sec = 0, ofset = 0;
+  function kartlar() { return Array.prototype.slice.call(liste.querySelectorAll("li:not(.silindi)")); }
+  function kaydir() {
+    var n = kartlar().length, azami = Math.max(0, n - GORUNEN);
+    ofset = Math.max(0, Math.min(ofset, azami));
+    liste.style.transform = "translateY(" + (-ofset * PITCH * sahne.clientWidth / 4096) + "px)";
+    sahne.classList.toggle("tek", azami === 0);
+    var oran = azami ? ofset / azami : 0;
+    topuz.style.top = (32.04 + oran * (56.89 - 32.04)).toFixed(2) + "%";
+  }
+  function secimiGoster(i, odakla) {
+    var ks = kartlar(); if (!ks.length) return;
+    sec = Math.max(0, Math.min(i, ks.length - 1));
+    ks.forEach(function (li, j) { li.classList.toggle("secili", j === sec); });
+    if (sec < ofset) ofset = sec;
+    if (sec > ofset + GORUNEN - 1) ofset = sec - GORUNEN + 1;
+    kaydir();
+    if (odakla) ks[sec].querySelector("button").focus({ preventScroll: true });
+  }
+  function yukle(li) {
+    calSes("sec");
+    var ad = li.dataset.tur === "yeni" ? "new game" : li.querySelector(".ad").textContent;
+    mesaj.textContent = li.dataset.tur === "yeni" ? "A new journey begins..." : "Loading " + ad + "...";
+    sahne.classList.add("gecis");
+    setTimeout(function () { sahne.classList.remove("gecis"); }, 2600);
+    console.log("load:", ad);
+  }
+  function sil(li) {
+    if (li.dataset.tur !== "kayit") return;
+    calSes("sec"); li.classList.add("silindi");
+    setTimeout(function () { li.remove(); secimiGoster(Math.min(sec, kartlar().length - 1), true); }, 450);
+  }
+  document.getElementById("lg-pencere").addEventListener("wheel", function (e) {
+    if (durum() !== "load") return;
+    e.preventDefault(); ofset += e.deltaY > 0 ? 1 : -1; kaydir();
+    secimiGoster(Math.max(ofset, Math.min(sec, ofset + GORUNEN - 1)));
+  }, { passive: false });
+
+  // ---- Klavye ----
+  document.addEventListener("keydown", function (e) {
+    if (OYNAT) return;
+    var d = durum();
+    if (d === "menu") {
+      var i = menuBtns.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        i = i < 0 ? 0 : (i + (e.key === "ArrowDown" ? 1 : -1) + menuBtns.length) % menuBtns.length;
+        menuBtns[i].focus();
+      } else if (e.key === "Enter" && i >= 0) { e.preventDefault(); bas(menuBtns[i], function () { menuBtns[i].click(); }); }
+    } else if (d === "load") {
+      if (e.key === "ArrowDown") { e.preventDefault(); secimiGoster(sec + 1, true); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); secimiGoster(sec - 1, true); }
+      else if (e.key === "Enter" && document.activeElement !== geri) { e.preventDefault(); var ks = kartlar(); if (ks[sec]) bas(ks[sec], function () { yukle(ks[sec]); }); }
+      else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); var k2 = kartlar(); if (k2[sec]) sil(k2[sec]); }
+      else if (e.key === "Escape") { e.preventDefault(); bas(geri, function () { calSes("sec"); menuDon(); }); }
+    } else if (d === "quit") {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); qDiger(); }
+      else if (e.key === "Enter") { e.preventDefault(); var qb = qOdak(); bas(qb, function () { qb.click(); }); }
+      else if (e.key === "Escape") { e.preventDefault(); bas(qHayir, function () { calSes("sec"); menuDon(); }); }
+    } else if (d === "settings") {
+      if (e.key === "ArrowDown") { e.preventDefault(); sSec(sIdx + 1); hoverSes(sSatir()); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); sSec(sIdx - 1); hoverSes(sSatir()); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); sDegistir(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); sDegistir(1); }
+      else if (e.key === "Enter") { e.preventDefault(); sEtkinlestir(); }
+      else if (e.key === "Escape") { e.preventDefault(); bas(sGeri, function () { calSes("sec"); menuDon(); }); }
+    }
+  });
+
+  // ---- Controller ----
+  var pad = { onceki: {}, ekseni: 0, ekseniX: 0 };
+  window.addEventListener("gamepadconnected", function () {
+    document.querySelectorAll("kbd[data-tus]").forEach(function (el) { el.textContent = el.dataset.tus.toUpperCase(); el.classList.add("yuvarlak"); });
+    requestAnimationFrame(padOku);
+  });
+  function basildi(gp, i) { var b = gp.buttons[i]; var simdi = !!(b && b.pressed); var once = !!pad.onceki[i]; pad.onceki[i] = simdi; return simdi && !once; }
+  function padOku() {
+    if (OYNAT) return;
+    var gps = navigator.getGamepads ? navigator.getGamepads() : [], gp = null;
+    for (var i = 0; i < gps.length; i++) if (gps[i]) { gp = gps[i]; break; }
+    if (gp) {
+      var y = gp.axes[1] || 0, yon = y > 0.5 ? 1 : y < -0.5 ? -1 : 0;
+      var asagi = basildi(gp, 13) || (yon === 1 && pad.ekseni !== 1), yukari = basildi(gp, 12) || (yon === -1 && pad.ekseni !== -1);
+      pad.ekseni = yon;
+      var d = durum();
+      if (d === "menu") {
+        var i2 = menuBtns.indexOf(document.activeElement); if (i2 < 0) i2 = 0;
+        if (asagi) menuBtns[(i2 + 1) % 4].focus(); if (yukari) menuBtns[(i2 + 3) % 4].focus();
+        if (basildi(gp, 0)) { var b = menuBtns[menuBtns.indexOf(document.activeElement)] || menuBtns[0]; bas(b, function () { b.click(); }); }
+      } else if (d === "load") {
+        if (asagi) secimiGoster(sec + 1, true); if (yukari) secimiGoster(sec - 1, true);
+        if (basildi(gp, 0)) { var ks = kartlar(); if (ks[sec]) bas(ks[sec], function () { yukle(ks[sec]); }); }
+        if (basildi(gp, 2)) { var k2 = kartlar(); if (k2[sec]) sil(k2[sec]); }
+        if (basildi(gp, 1)) bas(geri, function () { calSes("sec"); menuDon(); });
+      } else if (d === "quit") {
+        var x = gp.axes[0] || 0, yonX = x > 0.5 ? 1 : x < -0.5 ? -1 : 0;
+        var yan = basildi(gp, 14) || basildi(gp, 15) || (yonX !== 0 && pad.ekseniX !== yonX);
+        pad.ekseniX = yonX;
+        if (yan || asagi || yukari) qDiger();
+        if (basildi(gp, 0)) { var qb2 = qOdak(); bas(qb2, function () { qb2.click(); }); }
+        if (basildi(gp, 1)) bas(qHayir, function () { calSes("sec"); menuDon(); });
+      } else if (d === "settings") {
+        var sx = gp.axes[0] || 0, sYonX = sx > 0.5 ? 1 : sx < -0.5 ? -1 : 0;
+        var sol = basildi(gp, 14) || (sYonX === -1 && pad.ekseniX !== -1), sag = basildi(gp, 15) || (sYonX === 1 && pad.ekseniX !== 1);
+        pad.ekseniX = sYonX;
+        if (asagi) { sSec(sIdx + 1); hoverSes(sSatir()); } if (yukari) { sSec(sIdx - 1); hoverSes(sSatir()); }
+        if (sol) sDegistir(-1); if (sag) sDegistir(1);
+        if (basildi(gp, 0)) sEtkinlestir();
+        if (basildi(gp, 1)) bas(sGeri, function () { calSes("sec"); menuDon(); });
+      }
+    }
+    requestAnimationFrame(padOku);
+  }
+
+  // ---- Sesler: Web Audio tahta tıkları (menüdekiyle aynı) ----
+  var ac = null, sonHover = null;
+  function sesAc() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === "suspended") ac.resume(); }
+  document.addEventListener("pointerdown", sesAc); document.addEventListener("keydown", sesAc);
+  function gurultu(sure) { var n = Math.floor(ac.sampleRate * sure), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); var s = ac.createBufferSource(); s.buffer = buf; return s; }
+  function calSes(tur) {
+    if (!ac || ac.state !== "running") return;
+    var t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
+    var n = gurultu(tur === "hover" ? 0.05 : 0.07), f = ac.createBiquadFilter();
+    f.type = "bandpass"; f.frequency.value = tur === "hover" ? 1900 : 1100; f.Q.value = tur === "hover" ? 6 : 5;
+    n.connect(f); f.connect(g);
+    g.gain.setValueAtTime(tur === "hover" ? 0.22 : 0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + (tur === "hover" ? 0.05 : 0.07));
+    n.start(t);
+  }
+  function hoverSes(b) { if (sonHover !== b) { sonHover = b; calSes("hover"); } }
+
+  // ---- Yapraklar (menüdekiyle aynı) ----
+  var AYAR = { adet: 6, kaynak: "yaprak.png", boyMin: .3, boyMax: .55, yatayMin: 45, yatayMax: 80, dusmeMin: 12, dusmeMax: 25, dalga: 14 };
+  var yapraklar = [];
   function rastgele(a, b) { return a + Math.random() * (b - a); }
-
   function yenidenBasla(y, ilk) {
     var W = sahne.clientWidth, H = sahne.clientHeight, k = W / 2000;
-    y.olcek = rastgele(AYAR.boyMin, AYAR.boyMax) * k;
-    y.gen = 130 * y.olcek;
-    // sağdan girer, sola doğru süzülür; ilk açılışta ekrana dağılmış başlar
-    y.x = ilk ? rastgele(0, W) : W + y.gen + rastgele(0, W * 0.4);
-    y.y = rastgele(0.05, 0.75) * H;
-    y.vx = rastgele(AYAR.yatayMin, AYAR.yatayMax) * k;
-    y.vy = rastgele(AYAR.dusmeMin, AYAR.dusmeMax) * k;
-    y.faz = rastgele(0, Math.PI * 2);
-    y.frekans = rastgele(0.5, 0.9);
-    y.dalga = AYAR.dalga * k * rastgele(0.6, 1.4);
-    y.el.style.opacity = y.el2.style.opacity = rastgele(0.8, 1).toFixed(2);
+    y.olcek = rastgele(AYAR.boyMin, AYAR.boyMax) * k; y.gen = 130 * y.olcek;
+    y.x = ilk ? rastgele(0, W) : W + y.gen + rastgele(0, W * .4);
+    y.y = rastgele(.05, .75) * H;
+    y.vx = rastgele(AYAR.yatayMin, AYAR.yatayMax) * k; y.vy = rastgele(AYAR.dusmeMin, AYAR.dusmeMax) * k;
+    y.faz = rastgele(0, Math.PI * 2); y.frekans = rastgele(.5, .9); y.dalga = AYAR.dalga * k * rastgele(.6, 1.4);
+    y.el.style.opacity = y.el2.style.opacity = rastgele(.8, 1).toFixed(2);
   }
-
-  var katArka = document.getElementById("lk-yaprak-arka");
-  var katOn = document.getElementById("lk-yaprak-on");
+  var katArka = document.getElementById("lk-yaprak-arka"), katOn = document.getElementById("lk-yaprak-on");
   for (var i = 0; i < AYAR.adet; i++) {
-    var el = document.createElement("img");
-    el.className = "lk-yaprak";
-    el.src = AYAR.kaynak;
-    el.alt = "";
-    katArka.appendChild(el);                // üst bölge: tabelanın arkasında
-    var el2 = el.cloneNode();
-    katOn.appendChild(el2);                 // alt bölge: tabelanın önünde
-    var y = { el: el, el2: el2 };
-    yenidenBasla(y, true);
-    yapraklar.push(y);
+    var el = document.createElement("img"); el.className = "lk-yaprak"; el.src = AYAR.kaynak; el.alt = "";
+    katArka.appendChild(el); var el2 = el.cloneNode(); katOn.appendChild(el2);
+    var y = { el: el, el2: el2 }; yenidenBasla(y, true); yapraklar.push(y);
   }
-
   var son = performance.now();
   function kare(simdi) {
-    var dt = Math.min((simdi - son) / 1000, 0.05);
-    son = simdi;
-    var H = sahne.clientHeight;
-    var t = simdi / 1000;
-
+    var dt = Math.min((simdi - son) / 1000, .05); son = simdi;
+    var H = sahne.clientHeight, t = simdi / 1000;
     for (var i = 0; i < yapraklar.length; i++) {
-      var y = yapraklar[i];
-      y.x -= y.vx * dt;
-      y.y += y.vy * dt;
+      var y = yapraklar[i]; y.x -= y.vx * dt; y.y += y.vy * dt;
       var dy = Math.sin(t * y.frekans + y.faz) * y.dalga;
-      y.el.style.transform = y.el2.style.transform =
-        "translate(" + y.x + "px," + (y.y + dy) + "px) scale(" + y.olcek + ")";
+      y.el.style.transform = y.el2.style.transform = "translate(" + y.x + "px," + (y.y + dy) + "px) scale(" + y.olcek + ")";
       if (y.x < -y.gen || y.y > H + 20) yenidenBasla(y, false);
     }
     requestAnimationFrame(kare);
   }
   requestAnimationFrame(kare);
 
-  // Klavye / controller: ok tuşlarıyla gez, Enter ile seç
-  var btns = Array.prototype.slice.call(document.querySelectorAll(".lk-btn"));
-  document.addEventListener("keydown", function (e) {
-    var i = btns.indexOf(document.activeElement);
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      if (i < 0) i = 0;
-      else i = (i + (e.key === "ArrowDown" ? 1 : -1) + btns.length) % btns.length;
-      btns[i].focus();
+  window.addEventListener("resize", function () { olcekAyarla(); kaydir(); for (var i = 0; i < yapraklar.length; i++) yenidenBasla(yapraklar[i], true); });
+
+  // ---- başlat ----
+  kur(); kaydir();
+  // ?ekran=load|settings|quit|new (3 Aralık): sayfa doğrudan o ekranda açılır (sitedeki küçük demolar için).
+  // Odak verilmez: gömülüyken ok tuşları sayfayı kaydırmaya devam etsin, ziyaretçi tıklayınca demo devralır.
+  // ?oynat=new|load|settings|quit (3 Aralık): etkileşimsiz döngü (sitedeki 02–05 demoları). Kendi ekranıyla açılır
+  // (menüyle değil; Sena), seçim satırların üstünde gezer, Back ile menüye döner, sıradaki plaka vurgulanır, ekran
+  // yeniden açılır ve baştan. Fare, klavye, controller ve ses kapalı; odak verilmez (gömülüyken sayfanın klavyesini çalmasın).
+  var OYNAT = new URLSearchParams(location.search).get("oynat");
+  function ekranAc(e) {
+    if (e === "load") { durumVer("load"); kaydir(); secimiGoster(0, false); }
+    else if (e === "settings") { durumVer("settings"); sSec(0, false); }
+    else if (e === "quit") { durumVer("quit"); qEvet.classList.remove("secili"); qHayir.classList.add("secili"); }
+    else if (e === "new") { mesaj.textContent = "A new journey begins..."; sahne.classList.add("gecis"); }
+  }
+  function hazirla() {
+    sahne.classList.add("lk-hazir");
+    var e = new URLSearchParams(location.search).get("ekran");
+    if (e === "new") setTimeout(yeniOyun, 1300); else if (e) ekranAc(e);
+    if (OYNAT) dongu();
+  }
+  function dongu() {
+    sahne.classList.add("lk-oynat");
+    HTMLElement.prototype.focus = function () {};   // döngüde hiçbir öğe odak almaz
+    ekranAc(OYNAT);                                  // t = 0: ekran açık
+    var t = 0, adimlar = [];
+    function ad(ms, f) { t += ms; adimlar.push([t, f]); }
+    function secVurgu(i) { menuBtns.forEach(function (b, j) { b.classList.toggle("secili", j === i); }); }
+    var hedefIdx = { new: 0, load: 1, settings: 2, quit: 3 }[OYNAT];
+    if (OYNAT === "new") {
+      ad(2600, function () { sahne.classList.remove("gecis"); });   // perde kalkar, menü
+    } else if (OYNAT === "load") {
+      ad(1900, function () { secimiGoster(1, false); }); ad(800, function () { secimiGoster(2, false); });
+      ad(800, function () { secimiGoster(3, false); }); ad(800, function () { secimiGoster(2, false); });
+      ad(1200, menuDon);
+    } else if (OYNAT === "settings") {
+      var SOL = document.querySelectorAll(".s-sol .s-satir").length;
+      ad(1900, function () { sSec(1, false); }); ad(700, function () { sSec(2, false); }); ad(700, function () { sSec(SOL, false); });
+      ad(700, function () { sSec(SOL + 1, false); }); ad(700, function () { sSec(SOL + 2, false); }); ad(700, function () { sSec(0, false); });
+      ad(1200, menuDon);
+    } else if (OYNAT === "quit") {
+      var q = function (b) { return function () { qEvet.classList.toggle("secili", b === qEvet); qHayir.classList.toggle("secili", b === qHayir); }; };
+      ad(1900, q(qEvet)); ad(900, q(qHayir)); ad(900, q(qEvet)); ad(900, q(qHayir));
+      ad(1200, menuDon);
     }
-  });
-  btns.forEach(function (b) {
-    b.addEventListener("click", function () { console.log("menu:", b.textContent); });
-  });
-
-  // 5. Tuş istemi: controller bağlanınca A / B'ye döner
-  window.addEventListener("gamepadconnected", function () {
-    var a = document.getElementById("lk-tus-sec"), b = document.getElementById("lk-tus-geri");
-    a.textContent = "A"; b.textContent = "B";
-    a.classList.add("yuvarlak"); b.classList.add("yuvarlak");
-  });
-
-  // 6. Sesler: dosya yok, Web Audio ile üretilir (ilk tıklama/tuştan sonra çalar).
-  //    Gerçek ses dosyası gelince calSes() içini Audio ile değiştirmek yeter.
-  var ac = null;
-  function sesAc() {
-    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-    if (ac && ac.state === "suspended") ac.resume();
-  }
-  document.addEventListener("pointerdown", sesAc, { once: false });
-  document.addEventListener("keydown", sesAc, { once: false });
-  function gurultu(sure) {
-    var n = Math.floor(ac.sampleRate * sure), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
-    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-    var src = ac.createBufferSource(); src.buffer = buf; return src;
-  }
-  function calSes(tur) {
-    if (!ac || ac.state !== "running") return;
-    var t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
-    if (tur === "hover") {                      // kısa tahta "tık"
-      var n = gurultu(0.05), f = ac.createBiquadFilter();
-      f.type = "bandpass"; f.frequency.value = 1900; f.Q.value = 6;
-      n.connect(f); f.connect(g);
-      g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-      n.start(t);
-    } else {                                    // seçim: hover "tık"ının biraz daha
-      var n3 = gurultu(0.07), f3 = ac.createBiquadFilter();  // kalın ve kısa hali
-      f3.type = "bandpass"; f3.frequency.value = 1100; f3.Q.value = 5;
-      n3.connect(f3); f3.connect(g);
-      g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-      n3.start(t);
+    ad(1600, function () { secVurgu(hedefIdx); });                 // menü durdu, sıradaki plaka vurgulu
+    ad(700, function () { secVurgu(-1); if (OYNAT === "new") yeniOyun(); else if (OYNAT === "load") loadAc(); else if (OYNAT === "settings") settingsAc(); else quitAc(); });
+    var toplam = t + (OYNAT === "new" ? 0 : 750);                   // menü çıkışı + ekran girişi; sonra ekran yine açık (t = 0)
+    function tur() {
+      adimlar.forEach(function (a) { setTimeout(a[1], a[0]); });
+      setTimeout(tur, toplam);
     }
+    tur();
   }
-  var sonHover = null;
-  btns.forEach(function (b) {
-    b.addEventListener("pointerenter", function () { if (sonHover !== b) { sonHover = b; calSes("hover"); } });
-    b.addEventListener("pointerleave", function () { sonHover = null; });
-    b.addEventListener("focus", function () { if (sonHover !== b) { sonHover = b; calSes("hover"); } });
-    b.addEventListener("click", function () { calSes("sec"); });
-  });
-
-
-  window.addEventListener("resize", function () {
-    olcekAyarla();
-    for (var i = 0; i < yapraklar.length; i++) yenidenBasla(yapraklar[i], true);
-  });
+  if (window.parent !== window) {
+    window.addEventListener("message", function (e) { if (e.data === "lk-basla") hazirla(); });
+    try { window.parent.postMessage("lk-yuklendi", "*"); } catch (e) {}
+  } else { setTimeout(hazirla, 60); }
 })();
 </script>
 </body>
