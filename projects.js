@@ -84,6 +84,8 @@ window.PROJECTS = [
     tools: 'Figma, Illustrator, Claude',
     summary: L('Tariflerini tek yerde topla, haftanın menüsünü seç; malzemelerin hepsi tek bir alışveriş listesinde buluşsun.',
       'Collect your recipes in one place and pick the week’s menu; all the ingredients come together on one shopping list.'),
+    // Paylaşım önizlemesi (og:description); yoksa summary kullanılır. Proje sayfalarını tools/case-pages.js üretir.
+    ogDescription: 'Wholly: tarifleri tek yerde toplamak, seçmek, alışveriş yapmak ve pişirmek için kişisel bir mobil uygulama konsepti.',
     // Alıntı yok: yerine uygulamanın kendi sloganı
     quote: { text: 'collect. choose. shop. cook.', by: 'Wholly', lang: 'en' },
     art: { bg: '#2448C4', img: 'assets/projects/wholly/cover.jpg' },

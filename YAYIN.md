@@ -6,9 +6,11 @@ Eski proje `senadelikan-eski` (ücretsiz takım) yedek olarak duruyor; alan adı
 ## Güncelleme akışı
 
 1. `/Users/mac/Projects/portfolio-website/prototypes/v2-a24` içinde düzenle.
-2. rsync ile bu depoya kopyala.
-3. `git commit` + `git push origin main`.
-4. Netlify push'u görür, 1–2 dakikada yayınlar. Ücretli planda yayın sınırı yok.
+2. `case.html` ya da `projects.js` (summary/ogDescription) değiştiyse `node tools/case-pages.js` çalıştır
+   (portfolio-website içinde): her proje için `<slug>.html` üretir; paylaşım önizlemesi (og:*) bu dosyalardan okunur.
+3. rsync ile bu depoya kopyala.
+4. `git commit` + `git push origin main`.
+5. Netlify push'u görür, 1–2 dakikada yayınlar. Ücretli planda yayın sınırı yok.
 
 ## Alan adı / DNS (Wix'te)
 

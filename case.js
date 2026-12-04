@@ -9,7 +9,7 @@
   const pad = (n) => String(n).padStart(2, '0');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const slug = new URLSearchParams(location.search).get('p') || location.pathname.split('/').filter(Boolean).pop();
+  const slug = new URLSearchParams(location.search).get('p') || location.pathname.split('/').filter(Boolean).pop()?.replace(/\.html$/, '');
   const p = all.find((x) => x.slug === slug) || projects[0];
   if (!p) return;
   const index = projects.indexOf(p); // gizli projede -1

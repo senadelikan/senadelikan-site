@@ -1,13 +1,19 @@
-# Proje sayfaları: senadelikan.com/<slug> → case.html (adres çubuğunda slug kalır; case.js slug'ı yoldan okur)
-/lanternkeeper   /case.html   200
-/wholly          /case.html   200
-/wereply         /case.html   200
-/doga-guncesi    /case.html   200
+# Proje sayfaları: senadelikan.com/<slug> (adres çubuğunda slug kalır; case.js slug'ı yoldan okur)
+# Her proje sayfası kendi dosyasına gider (<slug>.html = case.html + o projenin og:* etiketleri; tools/case-pages.js üretir),
+# çünkü Telegram/WhatsApp gibi önizleyiciler JavaScript çalıştırmaz, <head>'deki sabit etiketleri okur.
+/lanternkeeper   /lanternkeeper.html   200
+/wholly          /wholly.html          200
+/wereply         /wereply.html         200
+/doga-guncesi    /doga-guncesi.html    200
 /projeler        /projects.html   200
 
 # Not: /wholly/ gibi eğik çizgili adresleri Netlify aynı kurala düşürür; çizgiyi case.html/projects.html başındaki küçük betik kaldırır.
 
 # Eski adresler yeni biçime (dosya var olduğundan ! ile zorlanır)
 /case.html  p=:p  /:p   301!
+/lanternkeeper.html   /lanternkeeper   301!
+/wholly.html          /wholly          301!
+/wereply.html         /wereply         301!
+/doga-guncesi.html    /doga-guncesi    301!
 /projects.html    /projeler   301!
 /index.html       /           301!
