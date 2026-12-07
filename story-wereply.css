@@ -149,7 +149,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wr-lane::before, .wr-lane__head .wr-dot, .wr-chip, .wr-phone img, .wr-pills button { transition: none; }
+  .wr-lane::before, .wr-lane__head .wr-dot, .wr-chip { transition: none; }
 }
 
 /* ---------- Ne yanlıştı: koyu arduvaz bant (#303C3C) ---------- */
@@ -276,7 +276,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wr-lane::before, .wr-lane__head .wr-dot, .wr-chip, .wr-phone img, .wr-pills button { transition: none; }
+  .wr-lane::before, .wr-lane__head .wr-dot, .wr-chip { transition: none; }
 }
 
 /* ---------- Ne yanlıştı: koyu arduvaz bant (#303C3C) ---------- */
@@ -333,51 +333,15 @@
 .wr-facts dd { margin: 0; font-weight: 600; }
 @media (max-width: 760px) { .wr-intro__grid { grid-template-columns: 1fr; gap: 24px; } }
 
-/* ---------- Ne değişti: sabitlenen sahne; tek başlık + çalışma sayfası, kaydırdıkça birlikte değişir ---------- */
+/* ---------- Ne değişti: beş hâl tek sırada, hareketsiz (2026-12-07) ----------
+ * Masaüstünde 5 sütun, tablette 3+2, telefonda 2'şerli; yana kaydırma yok. */
 
 .wr-change__head { padding-top: var(--wr-pad-y); }
-/* Sahnenin altındaki boş blok kaydırma mesafesi: hâl başına 45vh (padding olmaz, sticky padding'e giremez) */
-.wr-change__track::after { content: ""; display: block; height: calc(var(--n) * 45vh); }
-.wr-change__grid {
-  /* tam ekran sahne; içerik menünün altında kalan alanda dikeyde ortalı (üst menü geri gelince telefonun üstüne binmesin) */
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-  gap: clamp(28px, 6vw, 96px);
-  align-items: center;
-  align-content: center;
-  padding-top: calc(var(--head-h) + 16px);
-  padding-bottom: 24px;
-}
-/* Başlıklar üst üste: aynı anda yalnızca biri görünür */
-.wr-steps { list-style: none; padding: 0; margin: 0; display: grid; }
-/* Kaydırma yönünde akar: gelen alttan, giden yukarı; gelen, giden biraz solduktan sonra başlar */
-.wr-step { --wr-ease: cubic-bezier(0.22, 0.61, 0.36, 1); grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(24px); transition: opacity 0.45s var(--wr-ease), transform 0.6s var(--wr-ease), visibility 0s 0.6s; }
-.wr-step.is-past { transform: translateY(-24px); }
-.wr-step.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.6s var(--wr-ease) 0.12s, transform 0.7s var(--wr-ease) 0.12s; }
-.wr-step__label { display: block; margin-bottom: 12px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wr-link); }
-.wr-step h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); font-weight: 600; line-height: 1.25; }
-.wr-step p { margin-top: 10px; max-width: 52ch; font-size: 0.9375rem; line-height: 1.6; color: var(--wr-soft); }
-
-.wr-phone { position: relative; width: min(100%, calc((100vh - var(--head-h) - 124px) * 0.4618)); margin: 0 auto; } /* haplar da ekranda kalsın */
-.wr-phone img { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s cubic-bezier(0.22, 0.61, 0.36, 1); }
-.wr-phone img:first-child { position: static; }
-.wr-phone img.is-on { opacity: 1; }
-.wr-pills { margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.wr-pills button {
-  font: 500 0.75rem/1 "Inter", ui-sans-serif, system-ui, sans-serif;
-  color: var(--wr-soft);
-  padding: 7px 10px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid var(--wr-line);
-  cursor: pointer;
-  transition: color 0.2s, background 0.2s, border-color 0.2s;
-}
-.wr-pills button:hover { border-color: var(--wr-accent); color: var(--wr-link); }
-.wr-pills button.is-on { color: #fff; background: var(--wr-accent); border-color: var(--wr-accent); }
+.wr-states { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; margin-top: 40px !important; }
+.wr-states__label { display: block; margin-top: 14px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wr-link); }
+.wr-states h3 { margin-top: 4px !important; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; color: var(--wr-text); }
+@media (min-width: 761px) { .wr-states { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; } }
+@media (min-width: 1080px) { .wr-states { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; } }
 
 /* Aynı üç adım: metin solda, iki ekran sağda */
 .wr-same {
@@ -393,10 +357,6 @@
 .wr-same__text { margin-top: 10px; max-width: 52ch; font-size: 0.9375rem; line-height: 1.6; color: var(--wr-soft); }
 
 @media (max-width: 760px) {
-  /* dar ekranda telefon üstte, başlık altında ortalı */
-  .wr-change__grid { grid-template-columns: 1fr; gap: 20px; text-align: center; }
-  .wr-sticky { order: -1; }
-  .wr-phone { width: min(60vw, calc((100svh - var(--head-h) - 230px) * 0.4618)); }
   .wr-same { grid-template-columns: 1fr; gap: 20px; }
 }
 
@@ -511,6 +471,3 @@
 .is-wereply .case-hero .case-credits dt { font-family: inherit; font-size: 0.75rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: #546058; }
 .is-wereply .case-credits dd { font-size: 0.9375rem; font-weight: 600; }
 
-@media (prefers-reduced-motion: reduce) {
-  .wr-step, .wr-step.is-on, .wr-step.is-past { transition: none; transform: none; }
-}

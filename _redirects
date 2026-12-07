@@ -1,3 +1,6 @@
+# Yayın deposundaki iç not dışarıdan açılmasın (dosya var olduğundan ! ile zorlanır; 7 Aralık 2026)
+/YAYIN.md   /404   404!
+
 # Proje sayfaları: senadelikan.com/<slug> (adres çubuğunda slug kalır; case.js slug'ı yoldan okur)
 # Her proje sayfası kendi dosyasına gider (<slug>.html = case.html + o projenin og:* etiketleri; tools/case-pages.js üretir),
 # çünkü Telegram/WhatsApp gibi önizleyiciler JavaScript çalıştırmaz, <head>'deki sabit etiketleri okur.

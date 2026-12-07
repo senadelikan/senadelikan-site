@@ -150,16 +150,6 @@
 
 /* ---------- Dev kontur proje numarası (üstüne gelince pembe dolar) ---------- */
 
-.showcase__no {
-  display: block;
-  margin: -4px 0 10px;
-  font: 800 clamp(3rem, 2rem + 3.2vw, 5.25rem)/0.85 var(--font-display);
-  letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--ink);
-  transition: color 0.45s var(--ease), -webkit-text-stroke-color 0.45s;
-}
-.showcase.is-hovering .showcase__no,
 .project:hover .project__no { color: var(--pink); -webkit-text-stroke-color: var(--pink); }
 .project__no { transition: color 0.45s var(--ease), -webkit-text-stroke-color 0.45s; }
 

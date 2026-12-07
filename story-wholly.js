@@ -8,9 +8,10 @@
 
   const TEXT = {
     tr: {
+      parts: { ui: 'arayüz', label: 'Sayfanın bölümleri' }, // bölüm ara bandı: 01 arayüz → 02 marka kimliği (adı brand.title)
       problem: {
         title: 'problem',
-        lead: 'Tarifler ekran görüntülerinde, kaydedilenlerde, bir defterde ya da arkadaşının gönderdiği bir mesajda kaybolup gidiyor. Bütün bu karmaşada haftalık menü oluşturmayı başarabildiysen harika, ancak sonrası daha da zor. Alışveriş listesi oluşturmak, listeyi market reyonlarına göre sıralamak ve alışveriş yapmak!',
+        lead: 'Sevdiğin tarifleri kaydetmek ve onları düzenli tutmak zor. Özellikle sevdiğin tariflerden kalabalık bir menü oluşturmak, o menüden de alışveriş listesi çıkarmak daha da zor…',
         items: [
           { title: 'dağınıklık', text: 'Tarifler her yerde! Aradığını bulmak çok zor.' },
           { title: 'elle yazma', text: 'Beğendiğin bir tarifi baştan sona yeniden yazmak gerekiyor.' },
@@ -28,11 +29,9 @@
       },
       flow: {
         title: 'kullanıcı akışı',
-        lead: 'Uygulama ilk açıldığında başlayıp yemeği pişirene kadar ilerleyen akış: dört aşama, uygulamanın sorduğu üç soru ve arada çıkabilecek yan durumlar.',
-        next: 'sonraki',
-        sideTitle: 'yol boyunca',
+        lead: 'Uygulama ilk açıldığında başlayan ve yemeği pişirene kadar ilerleyen akış. Dört ana akıştan oluşuyor ve yan durumları da içeriyor.',
         lanes: [
-          { title: 'konuş', steps: [
+          { title: 'AI ile konuş', steps: [
             { ui: 'Saved Recipes', s: 'boş: Olly bekliyor' },
             { ui: 'Add Recipe', s: 'yemek adı yaz ya da bağlantı yapıştır' },
             { q: 'kaynağa mı baksın, bildiklerinden mi yararlansın?' },
@@ -41,21 +40,21 @@
             { q: 'olmuş mu?', a: 'hayır: düzelt ya da sohbete devam et' },
             { ui: 'Save', s: '<span lang="en">Saved Recipes</span>’a dön' },
           ] },
-          { title: 'seç', steps: [
+          { title: 'tarifi seç', steps: [
             { ui: 'Saved Recipes' },
             { t: 'arama ya da kategori seç', s: 'isteğe bağlı', opt: true },
             { t: 'tarif kartı ya da detay ekranı' },
             { t: 'porsiyon sayısını ayarla', s: 'isteğe bağlı · miktarlar da değişir', opt: true },
             { ui: 'Add to list' },
           ] },
-          { title: 'alışveriş', steps: [
+          { title: 'alışverişini kolayca yap', steps: [
             { ui: 'Lists', s: 'reyonlara göre tek liste' },
             { ui: 'Start Shopping' },
             { t: 'ürünleri işaretle', s: 'reyon reyon' },
             { ui: 'Finish Shopping' },
             { t: 'işaretlenmeyenler', s: 'listede kalır' },
           ] },
-          { title: 'pişir', steps: [
+          { title: 'pişirmeye başla', steps: [
             { t: 'tarif ayrıntısı' },
             { ui: 'Start Cooking' },
             { t: 'adım adım', s: 'gereken adımlarda sayaç' },
@@ -64,43 +63,38 @@
             { t: 'listede tut ya da çıkar' },
           ] },
         ],
-        side: [
-          { t: 'çevrimdışı', s: '<span lang="en">Lists</span> ve alışveriş çalışmaya devam eder; yeni tarifler için bağlantı gerekir.' },
-          { t: 'sonuç yok', s: 'Sonuç çıkmayınca arama seni yeniden asistana yönlendirir.' },
-          { t: 'profil', s: 'Her ekrandan avatarına ulaşabilirsin.' },
-        ],
       },
       collect: {
-        title: 'konuş',
+        title: 'AI ile konuş',
         lead: 'Yeni bir tarif ekleme süreci sohbet ile başlıyor. Yemek adını yaz ya da bağlantı yapıştır; asistan tarifi bulur, sen onay verince taslak oluşur.',
         steps: [
           { title: 'sor', text: 'Yemeğin adını yaz ya da bağlantıyı yapıştır. Taslak, ekranın altında boş hâliyle duruyor.' },
-          { title: 'o da sana sorar', text: 'Önce sana güvenilir bir tarif sitesine mi gitmeli yoksa kendisi mi tarif vermeli diye sorar.' },
+          { title: 'AI da sana sorar', text: 'Önce sana güvenilir bir tarif sitesine mi gitmeli yoksa kendisi mi tarif vermeli diye sorar.' },
           { title: 'taslağı gözden geçir', text: 'Tarif taslağını aç ve gözden geçir, istersen sen de düzenleyebilirsin.' },
           { title: 'kaydet', text: 'Tarif menüne eklemeye hazır!' },
         ],
       },
       choose: {
-        title: 'seç',
+        title: 'tarifi seç',
         lead: 'İstediğin tarifi haftalık menüne eklemek için karttan ya da tarif ekranından bir kez dokunman yeterli.',
         steps: [
-          { title: 'her yerde aynı kart', text: 'Kartlar her yerde aynı kalır. Buton ise senin kararına göre hareket eder.' },
+          { title: 'her yerde aynı kart tasarımı', text: 'Kartlar her yerde aynı kalır ve tasarım dili korunur.' },
           { title: 'aradığını hemen bul', text: 'Aramayla bulabilir ya da kategorileri tek tek gezebilirsin.' },
           { title: 'tarifi ekle', text: '<span lang="en">Add to list</span> butonu ile kolayca listene ekle.' },
-          { title: 'porsiyonu ayarla', text: 'Porsiyon sayısını değiştir; listedeki miktarlar da ona göre güncellensin.' },
+          { title: 'porsiyonu ayarla', text: 'Porsiyon sayısını değiştir, tarif miktarları porsiyona göre güncellenir.' },
         ],
       },
       shop: {
-        title: 'alışveriş',
+        title: 'alışverişini kolayca yap',
         lead: 'Seçtiğin yemeklerin malzemeleri tek listede buluşuyor. Aynı malzemeler tek kalemde toplanıyor; liste de tarif sırasına değil, market reyonlarına göre düzenleniyor.',
         recipe: 'Tarif',
         inCart: '6 üründen {n} tanesi sepette',
         list: 'Tek liste',
         count: 'Reyonlara göre 6 ürün',
         steps: [
-          { title: 'malzeme hangi tarif için lazımdı?', text: 'Bir malzemenin hangi tarifler için gerektiğini görebilirsin. Ancak miktar toplu olarak gözükür.' },
-          { title: 'reyon reyon', text: 'Deniz ürünleri, süt ürünleri ve yumurta, sebze-meyve… Markette izleyeceğin sırayla.' },
-          { title: 'alışveriş modu', text: 'Tek elle alışveriş için geniş satırlar.' },
+          { title: 'malzeme hangi tarif için lazımdı?', text: 'Bir malzemenin hangi tarifler için gerektiğini görebilirsin.' },
+          { title: 'reyon reyon', text: 'Deniz ürünleri, süt ürünleri ve yumurta, sebze-meyve… Market reyonlarına göre sınıflanır.' },
+          { title: 'alışveriş modu', text: 'Tek elle alışveriş için geniş ve rahat takip edilebilir formda.' },
           { title: 'tamamlandı', text: 'İşaretlemediklerin bir sonraki alışverişe kadar listede kalır.' },
         ],
       },
@@ -110,14 +104,19 @@
       },
       web: {
         title: 'web ve telefon',
-        lead: 'Tek ürün, iki ekran. Web ve telefon aynı bileşenleri, aynı ölçüleri kullanıyor; telefondaki düzen de başparmakla rahatça kullanılacak şekilde kurgulandı.',
+        lead: 'Tek ürün, iki ekran.',
         web: 'Web',
         phone: 'Telefon',
-        rows: [
-          { title: 'aynı ölçü, kolay erişim', text: 'Butonlar 28px, etiketler 25, alanlar 36. Görünmeyen 44px dokunma alanı kullanımı kolaylaştırıyor.' },
-          { title: 'tek kart, iki sütun', text: 'Web’de yan yana üç 320px kart, telefonda 174px genişliğinde iki kart var. Kart tasarımı her yerde aynı.' },
-          { title: 'alt menü', text: 'Web’de <span lang="en">Recipes</span> ve <span lang="en">Lists</span> üst menüde; telefonda başparmağın hemen altındaki sekme çubuğunda. Üstte yalnızca logo ve avatar kalıyor.' },
-          { title: 'panel telefonda alttan açılıyor', text: 'Web’de taslak sohbetin yanında duruyor; telefonda ekranın altından açılan bir panele dönüşüyor.' },
+        prev: 'Önceki bölüm',
+        next: 'Sonraki bölüm',
+        partsLabel: 'Ekran bölümleri',
+        phoneAlt: 'Telefon: Saved Recipes ekranı; üstte başlık ve arama, ortada iki sütun tarif kartı, altta Recipes ve Lists sekmeleri',
+        // label: düğme, note: altındaki tek satır
+        parts: [
+          { label: 'başlık ve arama', note: 'aynı ölçü, kolay erişim' },
+          { label: 'tarif kartları', note: 'tek kart, iki sütun' },
+          { label: 'menü', note: 'alt menü' },
+          { label: 'tarif taslağı', note: 'panel telefonda alttan açılıyor' },
         ],
       },
       wait: {
@@ -151,14 +150,13 @@
       },
       brand: {
         title: 'marka kimliği',
-        lead: 'İsim <span lang="en">Whole + Tally</span>: bütün işi tek sistemde tamamla.',
+        lead: 'Wholly = <span lang="en">Whole + Tally</span>: Bütün işi tek bir sistem ile tamamla.',
         slogan: 'every meal, one list.',
         heroAlt: 'Olly büyük W işaretini onay işaretinin ucundan tutup taşıyor; arka planda yarım ton efektli bir mutfak fotoğrafı var',
-        logoTitle: 'Logo',
+        logoTitle: 'logo',
         eqLabel: 'W + alışveriş sepeti + onay işareti = Wholly işareti',
         logo: [
           'Wholly’nin W harfi, alışveriş sepeti ve onay işareti: üçünü tek bir işarette buluşturdum.',
-          'Wholly’nin W’si iki küçük tekerlek üstüne oturuyor; böylece alışveriş arabasını çağrıştırıyor. Onay işareti de arabanın içinden yükselip kulp oluyor. Tek çizgide tasarlandığı için Olly işareti elinde taşıyabiliyor. Logo, illüstrasyonun yanına iliştirilmiş değil; sahnenin içindeki bir nesne.',
         ],
         variants: { secondary: 'ikincil işaret', logo: 'logo', wordmark: 'yazı logosu', mark: 'işaret' },
         ollyTitle: 'maskot · Olly',
@@ -168,15 +166,14 @@
         ],
         ollyAlt: 'Wholly’nin aşçısı Olly, boş tencereyi tutup yukarıyı işaret ediyor',
         fridgeAlt: 'Açık buzdolabının yarım ton efektli fotoğrafı üzerinde markanın üç rengi: #C6DCF0, #2448C4, #FBFBFC',
-        voiceTitle: 'Ses tonu',
+        voiceTitle: 'ses tonu',
         voice: 'Wholly, gerçekten yemek yapan biri gibi konuşuyor: sakin, doğrudan, biraz da kuru mizahlı. Sıcakkanlı ama lafı uzatmıyor; meşgul olduğunu varsayıp işini kolaylaştırıyor.',
-        visualTitle: 'Görsel dil',
+        visualTitle: 'görsel dil',
         visual: 'Tek bir koyu mavi, geri kalanı beyaza yakın. Renk süs değil; durumu ya da kategoriyi gösteriyor. Samimiyeti illüstrasyonlar taşıyor, ekranlar sade kalıyor.',
       },
       story: {
         title: 'nasıl başladı',
         paragraphs: [
-          'Wholly tarifleri tek yerde topluyor, seçtiğin yemeklerin malzemelerini tek bir alışveriş listesinde bir araya getiriyor.',
           'Yemek listemi haftalık olarak oluşturuyorum ve bunu her seferinde elle yapmak epey yorucu. Tarifler kayboluyor, alışveriş listesini oluşturmak ise çok vakit alıyor…',
           'Önce çözümü Notion’da kurduğum bir düzen ile aradım, bir yere kadar da çalışıyordu. Ancak tarifleri, malzemeleri tek tek düzenlemem gerekiyordu. Wholly de bu sorun üzerine ortaya çıktı. Tüm sistemi otomatik hale getiren bir sistem.',
         ],
@@ -196,9 +193,10 @@
       },
     },
     en: {
+      parts: { ui: 'interface', label: 'Parts of this page' },
       problem: {
         title: 'the problem',
-        lead: 'Recipes live everywhere: screenshots, bookmarks, a notebook, a message from a friend. Picking the week\'s meals is the easy part. Then comes the list: every recipe read again, every onion counted twice, the whole thing rewritten in the order of the shop.',
+        lead: 'Saving the recipes you love and keeping them organized is hard. Turning them into a full menu, and then turning that menu into a shopping list, is even harder…',
         items: [
           { title: 'scattered', text: 'Saved in five places, found in none.' },
           { title: 'typed by hand', text: 'Adding a recipe meant copying it out.' },
@@ -216,11 +214,9 @@
       },
       flow: {
         title: 'user flow',
-        lead: 'The whole path, from an empty app to a cooked meal. Four stages, three questions the app asks, and the side states that can appear along the way.',
-        next: 'next',
-        sideTitle: 'along the way',
+        lead: 'The flow that starts when the app first opens and runs until the meal is cooked. It has four main flows and covers the side cases too.',
         lanes: [
-          { title: 'talk', steps: [
+          { title: 'talk to the AI', steps: [
             { ui: 'Saved Recipes', s: 'empty: Olly waits' },
             { ui: 'Add Recipe', s: 'ask for a dish or paste a link' },
             { q: 'a source, or what it knows?' },
@@ -229,21 +225,21 @@
             { q: 'looks right?', a: 'no: edit or keep talking' },
             { ui: 'Save', s: 'back to Saved Recipes' },
           ] },
-          { title: 'choose', steps: [
+          { title: 'choose a recipe', steps: [
             { ui: 'Saved Recipes' },
             { t: 'search or a category', s: 'optional', opt: true },
             { t: 'recipe card or recipe detail' },
             { t: 'change servings', s: 'optional · the amounts follow', opt: true },
             { ui: 'Add to list' },
           ] },
-          { title: 'shop', steps: [
+          { title: 'shop with ease', steps: [
             { ui: 'Lists', s: 'one list, merged by aisle' },
             { ui: 'Start Shopping' },
             { t: 'tick items', s: 'aisle by aisle' },
             { ui: 'Finish Shopping' },
             { t: 'unchecked items', s: 'stay on the list' },
           ] },
-          { title: 'cook', steps: [
+          { title: 'start cooking', steps: [
             { t: 'recipe detail' },
             { ui: 'Start Cooking' },
             { t: 'one step at a time', s: 'timers where needed' },
@@ -252,43 +248,38 @@
             { t: 'keep or remove' },
           ] },
         ],
-        side: [
-          { t: 'offline', s: 'Lists and shopping keep working; new recipes wait.' },
-          { t: 'no results', s: 'The search points back to the assistant.' },
-          { t: 'profile', s: 'From the avatar, on every screen.' },
-        ],
       },
       collect: {
-        title: 'talk',
+        title: 'talk to the AI',
         lead: 'Adding a recipe used to be the part I stopped doing. So it starts with a conversation: ask for a dish or paste a link, the assistant finds it, and the draft fills in once you say yes.',
         steps: [
           { title: 'ask', text: 'Name a dish or paste a link. The draft waits at the bottom, empty.' },
-          { title: 'it asks back', text: 'A source, or what it already knows? It checks before it uses one.' },
+          { title: 'the AI asks back', text: 'A source, or what it already knows? It checks before it uses one.' },
           { title: 'check the draft', text: 'The recipe rises as a sheet. You check it; you don\'t type it.' },
           { title: 'saved', text: 'Filed under its category, ready to pick.' },
         ],
       },
       choose: {
-        title: 'choose',
+        title: 'choose a recipe',
         lead: 'To add a recipe to your weekly menu, one tap is enough, on the card or on the recipe screen.',
         steps: [
-          { title: 'one card everywhere', text: 'The card stays the same everywhere. The button changes with your choice.' },
+          { title: 'one card design everywhere', text: 'Cards stay the same everywhere, so the design language holds.' },
           { title: 'find it fast', text: 'Search, or browse one category at a time.' },
           { title: 'add from the recipe', text: 'Add to list sits beside the name, not in a bar at the bottom.' },
-          { title: 'adjust servings', text: 'Change the servings and the list uses the new amounts.' },
+          { title: 'adjust servings', text: 'Change the servings and the recipe amounts update to match.' },
         ],
       },
       shop: {
-        title: 'shop',
+        title: 'shop with ease',
         lead: 'Every ingredient from every chosen meal lands on one list. The same items are added up, and the list follows the aisles of the shop, not the recipes.',
         recipe: 'Recipe',
         inCart: '{n} of 6 in the cart',
         list: 'One list',
         count: '6 items, by aisle',
         steps: [
-          { title: 'merged, with its sources', text: 'See which recipes need an ingredient. The amount shows as one total.' },
-          { title: 'grouped by aisle', text: 'Seafood, dairy and eggs, produce, in the order you walk the shop.' },
-          { title: 'shopping mode', text: 'Big rows for one thumb.' },
+          { title: 'merged, with its sources', text: 'See which recipes need an ingredient.' },
+          { title: 'grouped by aisle', text: 'Seafood, dairy and eggs, produce… sorted by the aisles of the shop.' },
+          { title: 'shopping mode', text: 'Wide rows that are easy to follow, made for shopping one-handed.' },
           { title: 'done', text: 'Anything left unchecked stays on the list for next time.' },
         ],
       },
@@ -298,14 +289,18 @@
       },
       web: {
         title: 'web and phone',
-        lead: 'One product on two screens. Web and phone share the same parts and the same sizes; the phone changes only what a thumb needs.',
+        lead: 'One product, two screens.',
         web: 'Web',
         phone: 'Phone',
-        rows: [
-          { title: 'same size, bigger reach', text: 'Buttons stay 28px, chips 25, fields 36. An invisible 44px tap area does the work.' },
-          { title: 'one card, two columns', text: 'The web shows three 320px cards in a row; the phone shows two at 174px. The same card everywhere.' },
-          { title: 'navigation at the bottom', text: 'On web, Recipes and Lists sit in the top bar; on the phone, in a tab bar under the thumb. The top keeps only the mark and the avatar.' },
-          { title: 'panels become sheets', text: 'On web the draft sits beside the chat; on the phone it rises from the bottom as a sheet.' },
+        prev: 'Previous part',
+        next: 'Next part',
+        partsLabel: 'Parts of the screen',
+        phoneAlt: 'Phone: the Saved Recipes screen; heading and search at the top, recipe cards in two columns, Recipes and Lists tabs at the bottom',
+        parts: [
+          { label: 'heading and search', note: 'same size, bigger reach' },
+          { label: 'recipe cards', note: 'one card, two columns' },
+          { label: 'menu', note: 'navigation at the bottom' },
+          { label: 'recipe draft', note: 'panels become sheets' },
         ],
       },
       wait: {
@@ -339,14 +334,13 @@
       },
       brand: {
         title: 'brand identity',
-        lead: 'The name is Whole + Tally: get the whole job done in one system.',
+        lead: 'Wholly = Whole + Tally: get the whole job done in one system.',
         slogan: 'every meal, one list.',
         heroAlt: 'Olly carrying the big W mark by the tip of its check, in front of a halftone kitchen photo',
-        logoTitle: 'Logo',
+        logoTitle: 'logo',
         eqLabel: 'W + shopping cart + check = the Wholly mark',
         logo: [
           'Three things in one mark: the W of Wholly, a shopping cart, and a check.',
-          'The letterform sits on two small wheels, so the W reads as a cart without being drawn as one, and the check sweeps up out of it like the handle. It\'s drawn as one stroke, which is why Olly can pick it up and carry it — the mark is an object in the illustration, not a logo placed beside it.',
         ],
         variants: { secondary: 'secondary mark', logo: 'logo', wordmark: 'wordmark', mark: 'mark' },
         ollyTitle: 'mascot · Olly',
@@ -356,15 +350,14 @@
         ],
         ollyAlt: 'Olly, the Wholly cook, holding an empty pot and pointing up',
         fridgeAlt: 'The three brand colors over a halftone photo of an open fridge: #C6DCF0, #2448C4, #FBFBFC',
-        voiceTitle: 'Voice',
+        voiceTitle: 'voice',
         voice: 'Wholly talks like someone who actually cooks: calm, direct, a little dry. It\'s warm, but it keeps things short — it assumes you\'re busy and gets out of the way.',
-        visualTitle: 'Visual',
+        visualTitle: 'visual',
         visual: 'One deep blue, everything else near-white. Color means state or category, never decoration. The wordmark and the illustrations carry the friendliness, so the screens can stay plain.',
       },
       story: {
         title: 'how it started',
         paragraphs: [
-          'Wholly collects your recipes in one place and turns the ingredients of the meals you choose into a single shopping list.',
           'I built it because I plan my meals a week at a time, and doing that by hand is miserable work. Recipes get lost, and even when picking the meals goes fine, the shopping list is the hard part.',
           'I tried solving it in Notion first. The structure was right; the work was not — every recipe typed in by hand, every overlap spotted and merged myself. Eventually adding a recipe got heavy enough that I stopped adding them. That\'s when it became a product idea: keep the structure, remove the manual work.',
         ],
@@ -398,7 +391,7 @@
       { src: 'works-2.jpg', alt: L('Kayıtlı tarifler: arama, kategoriler ve tarif kartları', 'Saved recipes: search, categories and recipe cards') },
       { src: 'works-3.jpg', alt: L('Alışveriş listesi: reyon filtreleri ve işaretlenen malzemeler', 'Shopping list: aisle filters and checked ingredients') },
     ] },
-    wait: { w: 530, h: 600, shots: [
+    wait: { w: 794, h: 900, headOnBrand: true, shots: [
       { src: 'wait-1.jpg', alt: L('Boş tarifler ekranı: boş tencere tutan Olly ve “Nothing’s cooking yet”', 'Empty recipes screen: Olly holding an empty pot and “Nothing’s cooking yet”') },
       { src: 'wait-2.jpg', alt: L('Sonuçsuz arama: “Nothing matches pizza”, Olly yok', 'Search with no results: “Nothing matches pizza”, no Olly') },
       { src: 'wait-3.jpg', alt: L('Boş liste: tarif kitabı okuyan Olly ve “Still deciding what to cook?”', 'Empty list: Olly reading a recipe book and “Still deciding what to cook?”') },
@@ -473,13 +466,13 @@
   }));
 
   // Kullanıcı akışı: aşamalar 01'den 04'e kendiliğinden, bir kez oynar. Her aşamada adımlar
-  // sırayla yanar, sonunda "sıradaki" hapı; aşama sıfırlanır, sıradakine geçilir.
+  // sırayla yanar, aşama sıfırlanır, sıradakine geçilir.
   // Ekranda olmayan aşama bekler; azaltılmış harekette hiç oynamaz.
   const STEP_MS = 550;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const inView = (lane) => lane.whVisible ? Promise.resolve() : new Promise((r) => { lane.whWake = r; });
   const playLane = async (lane) => {
-    const items = [...lane.querySelectorAll('.wh-flow__step, .wh-flow__next')];
+    const items = [...lane.querySelectorAll('.wh-flow__step')];
     await inView(lane);
     lane.classList.add('is-playing');
     for (const el of items) {
@@ -495,7 +488,7 @@
   };
   const setupFlow = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const lanes = [...document.querySelectorAll('.wh-flow .wh-flow__inner')];
+    const lanes = [...document.querySelectorAll('.wh-flow .wh-flow__stage')];
     if (!lanes.length) return;
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       e.target.whVisible = e.isIntersecting;
@@ -509,6 +502,64 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupFlow);
   else setTimeout(setupFlow);
+
+  // Web ve telefon: bölüm seçimi, vurgunun yeri ve taslağın açılması
+  const setupDevices = () => {
+    const root = document.querySelector('[data-wh-dev]');
+    if (!root) return;
+    const lang = root.closest('[lang]')?.getAttribute('lang') === 'en' ? 'en' : 'tr';
+    const parts = TEXT[lang].web.parts;
+    const webScreen = root.querySelector('[data-dev="web"]');
+    const phoneScreen = root.querySelector('[data-dev="phone"]');
+    const hls = [webScreen, phoneScreen].map((sc) => sc.querySelector('.wh-dev__hl'));
+    const tabs = [...root.querySelectorAll('[data-wh-dev-tab]')];
+    const note = root.querySelector('.wh-dev__note');
+    const PAD = 3;
+    // Bir dikdörtgeni ekranın içine göre (kenarlık hariç) yerleştir
+    const put = (screen, hl, b, [x, y, w, h] = [0, 0, 100, 100]) => {
+      const s = screen.getBoundingClientRect();
+      Object.assign(hl.style, {
+        left: `${b.left - s.left - screen.clientLeft + b.width * x / 100 + PAD}px`,
+        top: `${b.top - s.top - screen.clientTop + b.height * y / 100 + PAD}px`,
+        width: `${b.width * w / 100 - PAD * 2}px`,
+        height: `${b.height * h / 100 - PAD * 2}px`,
+      });
+    };
+    let current = 0;
+    const place = () => {
+      const p = WEB_PARTS[current];
+      if (p.draft) return;
+      put(webScreen, hls[0], webScreen.querySelector(`[data-r="${p.web}"]`).getBoundingClientRect());
+      put(phoneScreen, hls[1], phoneScreen.querySelector('.wh-dev__view img').getBoundingClientRect(), p.phone);
+    };
+    const show = (i) => {
+      current = (i + parts.length) % parts.length;
+      const draft = !!WEB_PARTS[current].draft;
+      tabs.forEach((b, k) => b.setAttribute('aria-selected', String(k === current)));
+      note.textContent = parts[current].note;
+      root.classList.toggle('is-draft', draft);
+      hls.forEach((h) => h.classList.toggle('is-off', draft));
+      place();
+    };
+    root.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-wh-dev-tab]');
+      if (tab) { show(Number(tab.dataset.whDevTab)); return; }
+      const arrow = e.target.closest('[data-wh-dev-step]');
+      if (arrow) show(current + Number(arrow.dataset.whDevStep));
+    });
+    root.querySelector('.wh-dev__tabs').addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      show(current + (e.key === 'ArrowRight' ? 1 : -1));
+      tabs[current].focus();
+    });
+    // Ölçüler görseller yüklenince ve ekran boyu değişince tazelenir
+    new ResizeObserver(place).observe(webScreen);
+    root.querySelectorAll('img').forEach((img) => { if (!img.complete) img.addEventListener('load', place, { once: true }); });
+    show(0);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupDevices);
+  else setTimeout(setupDevices);
 
   document.addEventListener('click', (e) => {
     const scroller = e.target.closest('[data-wh-scroll]');
@@ -596,7 +647,7 @@
     },
     // Alışveriş: yalnızca adımlar (başlık üstteki şemada); 1 ve 4 halka rozet
     shop: {
-      theme: 'brand', mirror: true, ring: true, extras: {},
+      theme: 'light', mirror: true, ring: true, extras: {},
       phones: [
         { n: 2, src: 'shop-list.jpg', alt: L('Lists ekranı: seçili tarifler ve reyon filtreli alışveriş listesi', 'Lists screen: chosen recipes and a shopping list with aisle filters') },
         { n: 3, src: 'shop-mode.jpg', alt: L('Alışveriş modu: reyonlara göre gruplu büyük satırlar, işaretlenen ürünler', 'Shopping mode: big rows grouped by aisle, checked items') },
@@ -856,27 +907,56 @@
     { w: { src: 'web-4w.jpg', w: 856, h: 576, alt: L('Web: tarif taslağı sohbetin yanında bir panelde', 'Web: recipe draft in a panel beside the chat') },
       p: { src: 'web-4p.jpg', w: 348, h: 756, alt: L('Telefon: tarif taslağı alttan yükselen bir sayfada', 'Phone: recipe draft in a sheet rising from the bottom') }, tall: true },
   ];
-  const webImg = (im, cls) => `<img class="wh-web__crop ${cls}" src="${IMG}${im.src}" width="${im.w}" height="${im.h}" alt="${im.alt}" loading="lazy" decoding="async">`;
+  // Web ve telefon (2A, Sena 7 Aralık 2026): laptop ve telefonda aynı "Saved Recipes" ekranı.
+  // Düğmeler ya da oklarla bölümler arasında gezilir; seçili bölüm iki cihazda birlikte vurgulanır,
+  // "tarif taslağı" ise taslağı uygulamanın içinden açar (web'de pencere, telefonda alttan yükselen sayfa).
+  // Web ekranı: kodla üst çubuk + iki kırpıntı (başlık, kartlar). Telefon: tek ekran görüntüsü.
+  const WEB_PARTS = [
+    { web: 'head', phone: [0, 8.5, 100, 22.5] }, // telefon: ekran görüntüsünün yüzdesi [sol, üst, genişlik, yükseklik]
+    { web: 'cards', phone: [0, 31, 100, 60] },
+    { web: 'bar', phone: [0, 91.2, 100, 8.8] },
+    { draft: true },
+  ];
+  const webImg = (im, r = '') => `<img src="${IMG}${im.src}" width="${im.w}" height="${im.h}" alt="${im.alt}" decoding="async"${r ? ` data-r="${r}"` : ''}>`;
+  const webArrow = (d, label) => `<button type="button" class="wh-dev__arrow" data-wh-dev-step="${d}" aria-label="${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
 
   const webSection = (t) => `
-    <section class="wh-web" aria-labelledby="wh-web">
+    <section class="wh-web wh-band wh-band--sky" aria-labelledby="wh-web" data-wh-dev>
       <div class="wh-wrap wh-head case-reveal">
         <h2 id="wh-web" class="wh-title">${t.title}</h2>
         <p class="wh-lead">${t.lead}</p>
       </div>
-      <div class="wh-wrap wh-web__grid wh-web__tags" aria-hidden="true"><span></span><span>${t.web}</span><span>${t.phone}</span></div>
-      ${t.rows.map((r, i) => `
-        <div class="wh-web__band${i % 2 ? '' : ' is-sky'}">
-          <div class="wh-wrap wh-web__grid wh-web__row case-reveal">
-            <div class="wh-web__text">
-              <span class="wh-badge is-strong" aria-hidden="true">${i + 1}</span>
-              <h3 class="wh-split__st">${r.title}</h3>
-              <p>${r.text}</p>
+      <div class="wh-wrap wh-dev__nav case-reveal">
+        ${webArrow(-1, t.prev)}
+        <div class="wh-dev__stage">
+          <figure class="wh-dev__laptop">
+            <div class="wh-dev__screen" data-dev="web">
+              <div class="wh-dev__view">
+                <div class="wh-dev__bar" data-r="bar" lang="en">${logo('mark')}<span class="is-on">Recipes</span><span>Lists</span><i aria-hidden="true"></i></div>
+                <div class="wh-dev__page">${webImg(WEB[0].w, 'head')}${webImg(WEB[1].w, 'cards')}</div>
+              </div>
+              <div class="wh-dev__scrim" aria-hidden="true"></div>
+              <div class="wh-dev__draft">${webImg(WEB[3].w)}</div>
+              <span class="wh-dev__hl" aria-hidden="true"></span>
             </div>
-            <figure class="wh-web__cell"><figcaption>${t.web}</figcaption>${webImg(WEB[i].w, 'is-web')}</figure>
-            <figure class="wh-web__cell${WEB[i].tall ? ' is-tall' : ''}"><figcaption>${t.phone}</figcaption>${webImg(WEB[i].p, 'is-phone')}</figure>
-          </div>
-        </div>`).join('')}
+            <div class="wh-dev__base" aria-hidden="true"></div>
+            <figcaption>${t.web}</figcaption>
+          </figure>
+          <figure class="wh-dev__phone">
+            <div class="wh-dev__pscreen" data-dev="phone">
+              <div class="wh-dev__view"><img src="${IMG}choose-main.jpg" width="530" height="1146" alt="${t.phoneAlt}" decoding="async"></div>
+              <div class="wh-dev__sheet">${webImg(WEB[3].p)}</div>
+              <span class="wh-dev__hl" aria-hidden="true"></span>
+            </div>
+            <figcaption>${t.phone}</figcaption>
+          </figure>
+        </div>
+        ${webArrow(1, t.next)}
+      </div>
+      <div class="wh-wrap wh-dev__tabs case-reveal" role="tablist" aria-label="${t.partsLabel}">
+        ${t.parts.map((p, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-wh-dev-tab="${i}">${p.label}</button>`).join('')}
+      </div>
+      <p class="wh-wrap wh-dev__note" aria-live="polite">${t.parts[0].note}</p>
     </section>`;
 
   // Tasarım sistemi: renkler ve yazı ölçüleri WhollyUI token'larından; bileşen kutularının içi 11.png'den (2x)
@@ -903,9 +983,33 @@
     { key: 'icons', w: 668, h: 162, alt: L('Material Symbols ikonları', 'Material Symbols icons') },
   ];
 
+  // Bölüm ara bandı: sayfa iki kısım (01 arayüz, 02 marka kimliği). Arayüzün başında 01, markanın başında 02 öne çıkar.
+  const partBand = (n, T) => `
+    <nav class="wh-part is-${n}" id="wh-part-${n}" aria-label="${T.parts.label}">
+      <div class="wh-wrap wh-part__in">
+        <a class="wh-part__item${n === 1 ? ' is-on' : ''}" href="#wh-part-1"${n === 1 ? ' aria-current="location"' : ''}><span class="wh-num">01</span><span>${T.parts.ui}</span></a>
+        <span class="wh-part__line" aria-hidden="true"></span>
+        <a class="wh-part__item${n === 2 ? ' is-on' : ''}" href="#wh-part-2"${n === 2 ? ' aria-current="location"' : ''}><span class="wh-num">02</span><span>${T.brand.title}</span></a>
+      </div>
+    </nav>`;
+  // Ara bant linkleri: sayfa yumuşakça kayar, adres çubuğuna #wh-part-n yazılır
+  const setupParts = () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.wh-part__item').forEach((a) => a.addEventListener('click', (e) => {
+      const hash = new URL(a.href, location.href).hash; // href başka betiklerce tam adrese çevrilebiliyor
+      const target = hash && document.getElementById(hash.slice(1));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      history.replaceState(null, '', hash);
+    }));
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupParts);
+  else setTimeout(setupParts);
+
   const systemSection = (t) => `
     <section class="wh-sys" aria-labelledby="wh-system">
-      <div class="wh-band wh-band--brand">
+      <div>
         <div class="wh-wrap wh-sys__colors">
           <div class="case-reveal">
             <h2 id="wh-system" class="wh-title">${t.title}</h2>
@@ -922,7 +1026,7 @@
           </div>
         </div>
       </div>
-      <div class="wh-band wh-band--sky">
+      <div>
         <div class="wh-wrap wh-sys__type case-reveal">
           <div class="wh-sys__specimen">
             <h3 class="wh-split__st">${t.type}</h3>
@@ -939,14 +1043,18 @@
         </div>
       </div>
       <div class="wh-wrap wh-sys__comps">
-        <div class="wh-sys__comphead case-reveal"><h3 class="wh-split__st">${t.components}</h3>${t.componentsMeta ? `<p>${t.componentsMeta}</p>` : ''}</div>
-        <div class="wh-sys__groups">
+        <div class="wh-sys__bento">
+          <div class="wh-sys__group is-head case-reveal">${logo('mark')}<h3 class="wh-title">${t.components}</h3></div>
           ${DS_GROUPS.map((g) => {
             const tx = t.groups[g.key];
+            // Gezinme görseli ikiye bölünür (üst çubuk + alt sekme), dar kutuya alt alta sığsın diye
+            const pic = g.key === 'nav'
+              ? `<div class="wh-sys__nav"><img class="is-l" src="${IMG}ds-nav.jpg" alt="${g.alt}" loading="lazy" decoding="async"><img class="is-r" src="${IMG}ds-nav.jpg" alt="" loading="lazy" decoding="async"></div>`
+              : `<img src="${IMG}ds-${g.key}.jpg" width="${g.w}" height="${g.h}" alt="${g.alt}" loading="lazy" decoding="async">`;
             return `
-            <figure class="wh-sys__group${g.wide ? ' is-wide' : ''} case-reveal">
+            <figure class="wh-sys__group case-reveal" data-k="${g.key}">
               <figcaption class="wh-sys__glabel">${tx.label}</figcaption>
-              <img src="${IMG}ds-${g.key}.jpg" width="${g.w}" height="${g.h}" alt="${g.alt}" loading="lazy" decoding="async">
+              ${pic}
               ${tx.note ? `<p class="wh-sys__note">${tx.note}</p>` : ''}
             </figure>`;
           }).join('')}
@@ -964,13 +1072,13 @@
   const VARIANTS = [
     { k: 'secondary', bg: 'surface' },
     { k: 'logo', bg: 'brand' },
-    { k: 'wordmark', bg: 'sky' },
+    { k: 'wordmark', bg: 'surface' },
     { k: 'mark', bg: 'surface' },
   ];
 
   const brandSection = (t) => `
     <section class="wh-brand" aria-labelledby="wh-brand">
-      <div class="wh-band wh-band--brand">
+      <div>
         <div class="wh-wrap wh-brand__intro">
           <figure class="wh-brand__photo is-hero case-reveal"><img src="${IMG}brand/brand-hero.jpg" width="1600" height="1111" alt="${t.heroAlt}" loading="lazy" decoding="async"></figure>
           <div class="case-reveal">
@@ -980,21 +1088,23 @@
           </div>
         </div>
       </div>
-      <div class="wh-band wh-band--sky">
-        <div class="wh-wrap wh-brand__logo case-reveal">
-          <h3 class="wh-title">${t.logoTitle}</h3>
-          ${t.logo.map((p) => `<p class="wh-lead">${p}</p>`).join('')}
+      <div>
+        <div class="wh-wrap wh-brand__logo">
+          <div class="wh-brand__logotop">
+            <div class="case-reveal">
+              <h3 class="wh-title">${t.logoTitle}</h3>
+              ${t.logo.map((p) => `<p class="wh-lead">${p}</p>`).join('')}
+            </div>
+            <p class="wh-eq case-reveal" role="img" aria-label="${t.eqLabel}">
+              <span class="wh-eq__w" aria-hidden="true">W</span><span class="wh-eq__op" aria-hidden="true">+</span>${CART}<span class="wh-eq__op" aria-hidden="true">+</span>${CHECK}<span class="wh-eq__op" aria-hidden="true">=</span>${logo('mark', 'wh-eq__mark')}
+            </p>
+          </div>
+          <ul class="wh-brand__variants">
+            ${VARIANTS.map((v) => `<li class="wh-variant is-${v.bg} is-${v.k} case-reveal">${logo(v.k)}<span class="wh-variant__label">${t.variants[v.k]}</span></li>`).join('')}
+          </ul>
         </div>
       </div>
-      <div class="wh-band wh-band--brand">
-        <p class="wh-wrap wh-eq case-reveal" role="img" aria-label="${t.eqLabel}">
-          <span class="wh-eq__w" aria-hidden="true">W</span><span class="wh-eq__op" aria-hidden="true">+</span>${CART}<span class="wh-eq__op" aria-hidden="true">+</span>${CHECK}<span class="wh-eq__op" aria-hidden="true">=</span>${logo('mark', 'wh-eq__mark')}
-        </p>
-      </div>
       <div class="wh-brand__light">
-        <ul class="wh-wrap wh-brand__variants">
-          ${VARIANTS.map((v) => `<li class="wh-variant is-${v.bg} is-${v.k} case-reveal">${logo(v.k)}<span class="wh-variant__label">${t.variants[v.k]}</span></li>`).join('')}
-        </ul>
         <div class="wh-wrap wh-brand__olly">
           <div class="case-reveal">
             <h3 class="wh-title">${t.ollyTitle}</h3>
@@ -1003,7 +1113,7 @@
           <img class="case-reveal" src="${IMG}brand/olly-pot.svg" width="566" height="467" alt="${t.ollyAlt}" loading="lazy" decoding="async">
         </div>
       </div>
-      <div class="wh-band wh-band--sky">
+      <div>
         <div class="wh-wrap wh-brand__voice">
           <figure class="wh-brand__photo is-fridge case-reveal"><img src="${IMG}brand/brand-fridge.jpg" width="1600" height="555" alt="${t.fridgeAlt}" loading="lazy" decoding="async"></figure>
           <div class="case-reveal"><h3 class="wh-title">${t.voiceTitle}</h3><p class="wh-lead">${t.voice}</p></div>
@@ -1099,9 +1209,9 @@
 
   const sections = {
     problem: (t) => `
-      <section class="wh-problem" aria-labelledby="wh-problem">
-        <div class="wh-band wh-band--brand">
-          <div class="wh-wrap case-reveal">
+      <section class="wh-problem wh-band wh-band--sky" aria-labelledby="wh-problem">
+        <div>
+          <div class="wh-wrap wh-problem__head case-reveal">
             <h2 id="wh-problem" class="wh-title">${t.title}</h2>
             <p class="wh-lead">${t.lead}</p>
           </div>
@@ -1132,6 +1242,8 @@
     web: webSection,
     system: systemSection,
     brand: brandSection,
+    part1: (_, T) => partBand(1, T),
+    part2: (_, T) => partBand(2, T),
     story: storySection,
     closing: closingSection,
 
@@ -1141,25 +1253,15 @@
           <h2 id="wh-flow" class="wh-title">${t.title}</h2>
           <p class="wh-lead">${t.lead}</p>
         </div>
-        ${t.lanes.map((lane, i) => `
-          <div class="wh-flow__lane">
-            <div class="wh-wrap wh-flow__inner case-reveal">
-              <div class="wh-flow__head">
-                <h3 class="wh-flow__name"><span class="wh-num">${pad(i + 1)}</span><span class="wh-flow__title">${lane.title}</span></h3>
-              </div>
-              <ol class="wh-flow__row">
-                ${lane.steps.map((st, k) => flowStep(st, k === lane.steps.length - 1)).join('')}
-                ${i < t.lanes.length - 1 ? `<li class="wh-flow__next">${t.next}: ${pad(i + 2)}</li>` : ''}
-              </ol>
-            </div>
-          </div>`).join('')}
-        <div class="wh-flow__lane wh-flow__lane--side">
-          <div class="wh-wrap case-reveal">
-            <p class="wh-flow__eyebrow">${t.sideTitle}</p>
-            <ul class="wh-flow__side">
-              ${t.side.map((sd) => `<li><span class="wh-flow__bt">${sd.t}</span><span class="wh-flow__bs">${sd.s}</span></li>`).join('')}
-            </ul>
-          </div>
+        <div class="wh-wrap">
+          <ol class="wh-flow__spine">
+            ${t.lanes.map((lane, i) => `
+              <li class="wh-flow__stage case-reveal">
+                <span class="wh-flow__node" aria-hidden="true">${pad(i + 1)}</span>
+                <h3 class="wh-flow__title">${lane.title}</h3>
+                <ol class="wh-flow__row">${lane.steps.map((st, k) => flowStep(st, k === lane.steps.length - 1)).join('')}</ol>
+              </li>`).join('')}
+          </ol>
         </div>
       </section>`,
   };
@@ -1167,10 +1269,12 @@
   // order: sayfadaki sıra. Henüz kodlanmayan bölümler projects.js'teki eski düzenle gösterilir.
   window.STORIES = window.STORIES || {};
   window.STORIES.wholly = {
-    order: ['problem', 'works', 'flow', 'collect', 'choose', 'shop', 'cook', 'web', 'wait', 'system', 'brand', 'story', 'closing'],
+    order: ['problem', 'part1', 'works', 'flow', 'collect', 'choose', 'shop', 'cook', 'web', 'wait', 'system', 'part2', 'brand', 'story', 'closing'],
     render(lang = window.LANG || 'tr') {
       const t = TEXT[lang] || TEXT.tr;
-      return `<div class="wh" lang="${lang}">${this.order.map((k) => sections[k](t[k])).join('')}</div>`;
+      return `<div class="wh" lang="${lang}">${this.order.map((k) => sections[k](t[k], t)).join('')}</div>`;
     },
+    // Yalnızca taslak sayfası (_wholly-taslak.html) için: metinler ve küçük yardımcılar
+    draft: { TEXT, flowStep, WEB, IMG, pad, ARROW, logo, DS_GROUPS, VARIANTS, CART, CHECK },
   };
 })();

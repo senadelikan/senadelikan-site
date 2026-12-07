@@ -60,7 +60,7 @@
     change: {
       title: 'What changed',
       lead: 'The study page explains the process first, then stays the same page through the whole study.',
-      // Sabit telefonun hâlleri: hap adı, ekran, kısa metin (case-study.md'den kısaltıldı; iki hâl yer tutucu)
+      // Beş hâl: etiket, ekran, kısa başlık (case-study.md'den kısaltıldı)
       states: [
         { pill: 'Start', src: 'flow-02.jpg', title: 'The process, before commitment' },
         { pill: 'Survey', src: 'flow-04.jpg', title: 'The survey is in the app' },
@@ -72,7 +72,6 @@
       same: { title: 'The same three steps everywhere', text: 'The step-by-step progress view the user already knows follows them to the <span lang="en">Studies</span> page as well.', study: 'Study page', list: 'Participated Studies',
         altStudy: 'Study page with three vertical steps', altList: 'Participated Studies list: each card shows the same three circles' },
       altPhone: 'Study page',
-      pillsLabel: 'Study page states',
     },
     // Design system kutusu: parça başlıkları iki dilde İngilizce; örnekler uygulamanın kendi yazıları
     system: {
@@ -156,7 +155,6 @@
         altList: 'Participated Studies listesi: her kartta aynı üç daire',
       },
       altPhone: 'Araştırma sayfası',
-      pillsLabel: 'Araştırma sayfasının hâlleri',
     },
     system: {
       ...EN.system,
@@ -245,37 +243,6 @@
     window.addEventListener('resize', onScroll);
     update();
   };
-  const setupStates = () => {
-    const box = document.querySelector('.wr-change');
-    if (!box) return;
-    const imgs = [...box.querySelectorAll('.wr-phone img')];
-    const pills = [...box.querySelectorAll('[data-wr-pill]')];
-    const steps = [...box.querySelectorAll('[data-wr-step]')];
-    const track = box.querySelector('.wr-change__track');
-    const stage = box.querySelector('.wr-change__grid');
-    let cur = -1;
-    const show = (i) => {
-      if (i === cur) return;
-      cur = i;
-      imgs.forEach((im, k) => im.classList.toggle('is-on', k === i));
-      steps.forEach((el, k) => { el.classList.toggle('is-on', k === i); el.classList.toggle('is-past', k < i); });
-      pills.forEach((p, k) => { p.classList.toggle('is-on', k === i); p.setAttribute('aria-pressed', k === i); });
-    };
-    // Sahne sabitken kaydırılan mesafe, hâl sayısına eşit dilimlere bölünür
-    const range = () => track.offsetHeight - stage.offsetHeight;
-    const stickTop = () => parseFloat(getComputedStyle(stage).top) || 0;
-    const update = () => {
-      const done = stickTop() - track.getBoundingClientRect().top;
-      show(Math.max(0, Math.min(steps.length - 1, Math.floor((done / range()) * steps.length))));
-    };
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
-    pills.forEach((p, i) => p.addEventListener('click', () => {
-      const y = window.scrollY + track.getBoundingClientRect().top - stickTop() + ((i + 0.5) / steps.length) * range();
-      window.scrollTo({ top: y, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }));
-  };
   // Sonuç şeridi: bölüm ekrana oturunca sabitlenir, aşağı kaydırdıkça dokuz ekran yana kayar, sonra sayfa devam eder.
   // (Tekerleği şeride bağlamak işe yaramadı: sayfa kayarken başlayan hareketi tarayıcı sayfaya kilitliyor.)
   // Dokunmatikte, dar ekranda ve azaltılmış harekette sabitleme yok; şerit parmakla/kaydırma çubuğuyla kayar.
@@ -301,7 +268,7 @@
       },
     });
   };
-  const setup = () => { setupChart(); setupStates(); setupStrip(); };
+  const setup = () => { setupChart(); setupStrip(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(setup));
   else setTimeout(setup);
 
@@ -409,32 +376,17 @@
         </div>
       </section>`,
 
-    // Ne değişti: bölüm ekrana sabitlenir; solda tek başlık, sağda çalışma sayfası, kaydırdıkça ikisi birlikte değişir.
-    // Haplar tıklanabilir: tıklayınca sayfa o hâlin kaydırma noktasına gider.
+    // Ne değişti: beş hâl tek sırada, hareketsiz (Sena, 7 Aralık 2026: kaydırmaya bağlı sabit sahne kafa karıştırıyordu)
     change: (t, all) => `
       <section class="wr-change" aria-labelledby="wr-change">
         <div class="wr-wrap wr-change__head case-reveal">
           <h2 id="wr-change" class="wr-title">${t.title}</h2>
           <p class="wr-lead">${t.lead}</p>
         </div>
-        <div class="wr-change__track" style="--n: ${t.states.length}">
-        <div class="wr-wrap wr-change__grid">
-          <ol class="wr-steps case-reveal">${t.states.map((st, i) => `
-            <li class="wr-step${i === 0 ? ' is-on' : ''}" data-wr-step="${i}">
-              <span class="wr-step__label">${st.pill}</span>
-              <h3>${fill(st.title)}</h3>
-            </li>`).join('')}
-          </ol>
-          <div class="wr-sticky case-reveal">
-            <div class="wr-phone">${t.states.map((st, i) => `
-              <img class="wr-shot${i === 0 ? ' is-on' : ''}" src="${path(st.src)}" width="375" height="812" alt="${t.altPhone}: ${st.pill}" loading="lazy" decoding="async">`).join('')}
-            </div>
-            <div class="wr-pills" role="group" aria-label="${t.pillsLabel}">${t.states.map((st, i) => `
-              <button type="button"${i === 0 ? ' class="is-on"' : ''} aria-pressed="${i === 0}" data-wr-pill="${i}">${st.pill}</button>`).join('')}
-            </div>
-          </div>
-        </div>
-        </div>${systemBox(all.system)}
+        <ol class="wr-wrap wr-states case-reveal">${t.states.map((st) => `
+          <li><figure>${shot(st.src, `${t.altPhone}: ${st.pill}`)}<figcaption><span class="wr-states__label">${st.pill}</span><h3>${fill(st.title)}</h3></figcaption></figure></li>`).join('')}
+        </ol>
+${systemBox(all.system)}
         <div class="wr-wrap wr-same case-reveal">
           <div>
             <h3 class="wr-same__title">${t.same.title}</h3>
