@@ -4,7 +4,8 @@
 # Proje sayfaları: senadelikan.com/<slug> (adres çubuğunda slug kalır; case.js slug'ı yoldan okur)
 # Her proje sayfası kendi dosyasına gider (<slug>.html = case.html + o projenin og:* etiketleri; tools/case-pages.js üretir),
 # çünkü Telegram/WhatsApp gibi önizleyiciler JavaScript çalıştırmaz, <head>'deki sabit etiketleri okur.
-/lanternkeeper   /lanternkeeper.html   200
+# Lanternkeeper: sena-web-1.4'ten beri elle yazılmış yeni sayfa (lk2.js). Eski sayfaya dönmek için hedefi /lanternkeeper.html yap.
+/lanternkeeper   /lanternkeeper-yeni.html   200
 /wholly          /wholly.html          200
 /wereply         /wereply.html         200
 /doga-guncesi    /doga-guncesi.html    200
@@ -15,6 +16,7 @@
 # Eski adresler yeni biçime (dosya var olduğundan ! ile zorlanır)
 /case.html  p=:p  /:p   301!
 /lanternkeeper.html   /lanternkeeper   301!
+/lanternkeeper-yeni.html   /lanternkeeper   301!
 /wholly.html          /wholly          301!
 /wereply.html         /wereply         301!
 /doga-guncesi.html    /doga-guncesi    301!

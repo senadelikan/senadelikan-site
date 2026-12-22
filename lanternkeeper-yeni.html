@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- Lanternkeeper vaka sayfasının yeni akışı (Sena'nın 21 Aralık 2026 notu). sena-web-1.4'ten beri /lanternkeeper bu dosyaya gider (_redirects);
+     eski sayfa lanternkeeper.html yerinde durur. İçerik lk2.js, stil lk2.css. Görseller assets/projects/lanternkeeper/vaka ve vaka2.
+     Elle yazılmış dosya: tools/case-pages.js buna dokunmaz; paylaşım etiketleri aşağıda elle durur (açıklama projects.js'teki summary ile aynı tutulur). -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- /lanternkeeper/ gibi sondaki eğik çizgili adres: göreli css/js yolları bozulmasın diye çizgisiz haline dön -->
+  <script>if(location.pathname.length>1&&location.pathname.endsWith("/"))location.replace(location.pathname.replace(/\/+$/,"")+location.search+location.hash);</script>
+  <title>Lanternkeeper · Vaka çalışması · Sena Delikan</title>
+  <meta name="description" content="Bir PC (Steam) oyunu için elle çizilmiş açılış menüsü: tabela, süzülen yapraklar, klavye ve controller desteği. Sena Delikan'ın vaka çalışması.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lanternkeeper · Vaka çalışması · Sena Delikan">
+  <meta property="og:description" content="Bir PC (Steam) oyunu için elle çizilmiş açılış menüsü: tabela, süzülen yapraklar, klavye ve controller desteği. Sena Delikan'ın vaka çalışması.">
+  <meta property="og:image" content="https://senadelikan.com/assets/meta/og-lanternkeeper.jpg">
+  <meta property="og:url" content="https://senadelikan.com/lanternkeeper">
+  <link rel="canonical" href="https://senadelikan.com/lanternkeeper">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="tr_TR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/meta/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/meta/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/meta/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400..900&family=Syne:wght@400..800&family=Figtree:ital,wght@0,400..700;1,400&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Ranchers&display=swap">
+  <script src="i18n.js?v=81"></script>
+  <link rel="stylesheet" href="tokens.css?v=80">
+  <link rel="stylesheet" href="style.css?v=86">
+  <link rel="stylesheet" href="case.css?v=85">
+  <link rel="stylesheet" href="type.css?v=81">
+  <link rel="stylesheet" href="accents.css?v=85">
+  <link rel="stylesheet" href="lk2.css?v=36">
+</head>
+<body class="case-page lk2-page">
+
+  <header class="case-nav">
+    <a class="case-nav__brand" href="index.html" aria-label="senadelikan, ana sayfa" data-i18n-attr="aria-label:a11y.home">
+      <img src="assets/brand/9.svg" alt="">
+      <span class="case-nav__name">senadelikan</span>
+    </a>
+    <div class="case-nav__pill">
+      <a class="squiggle-link case-nav__back" href="index.html#projeler"><span aria-hidden="true">←</span> <span data-i18n="case.back">Projeler</span></a>
+      <div class="lang" role="group" aria-label="Dil" data-i18n-attr="aria-label:a11y.lang">
+        <button type="button" aria-pressed="true">TR</button>
+        <button type="button" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content case">
+
+    <!-- Sitenin sabit vaka açılışı: başlık ve künye (case.html ile aynı; lk2.js projects.js'ten doldurur) -->
+    <section class="case-hero wrap">
+      <p class="label" data-slot="kicker"></p>
+      <h1 class="case-hero__title" data-slot="title"></h1>
+      <dl class="case-credits">
+        <div><dt class="label" data-i18n="case.year">Yıl</dt><dd data-slot="year"></dd></div>
+        <div><dt class="label" data-i18n="case.type">Tür</dt><dd data-slot="category"></dd></div>
+        <div><dt class="label" data-i18n="case.role">Rol</dt><dd data-slot="role"></dd></div>
+        <div><dt class="label" data-i18n="case.tools">Araçlar</dt><dd data-slot="tools"></dd></div>
+      </dl>
+    </section>
+
+    <div id="lk2" class="lk2"></div>
+
+    <!-- Sonraki proje: sitenin standart bağlantısı (case.html ile aynı); lk2.js doldurur -->
+    <nav class="case-next wrap" aria-label="Sonraki proje" data-i18n-attr="aria-label:case.next">
+      <a class="case-next__link" data-slot="next" href="#">
+        <span class="label" data-i18n="case.next">Sonraki proje</span>
+        <span class="case-next__title" data-slot="nextTitle"></span>
+        <span class="case-next__arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      <div class="wrap">
+        <span class="label">© 2026 Sena Delikan</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="projects.js?v=117"></script>
+  <script src="lk2.js?v=37"></script>
+  <script src="nav-hide.js?v=2"></script>
+</body>
+</html>

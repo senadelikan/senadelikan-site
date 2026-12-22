@@ -477,12 +477,16 @@
   }
 
   // New Game (wireframe 12): doğrudan oyun; perde iner, "A new journey begins..." (Load Game'deki + New Game ile aynı), prototipte menüye döner
+  // Tam demo (17 Aralık): perde indikten sonra oyun açılır (oyun.html: sitede tek dosya oyun, kaynakta ../sahne-katman'a yönlendirme).
+  // ?oynat= döngüsünde gidilmez.
+  function oyunaGit() { if (OYNAT || /[?&]oyun=yok/.test(location.search)) return;   /* ?oyun=yok (22 Aralık): menü gezilir ama oyuna geçilmez (vaka sayfası, 04 Ekranlar) */ setTimeout(function () { location.href = "oyun.html?v=12221600";   /* ?v: oyun değişince yenile, tarayıcı eski oyunu göstermesin */ }, 1700); }
   function yeniOyun() {
     if (durum() !== "menu") return;
     mesaj.textContent = "A new journey begins...";
     sahne.classList.add("gecis");
     setTimeout(function () { sahne.classList.remove("gecis"); }, 2600);
     console.log("new game");
+    oyunaGit();
   }
   menuBtns.forEach(function (b) {
     b.addEventListener("click", function () {
@@ -632,6 +636,7 @@
     sahne.classList.add("gecis");
     setTimeout(function () { sahne.classList.remove("gecis"); }, 2600);
     console.log("load:", ad);
+    oyunaGit();
   }
   function sil(li) {
     if (li.dataset.tur !== "kayit") return;
@@ -756,7 +761,10 @@
     var y = { el: el, el2: el2 }; yenidenBasla(y, true); yapraklar.push(y);
   }
   var son = performance.now();
+  // 'lk-dur' / 'lk-devam' (17 Aralık): gömülü sayfa ekrandan çıkınca yapraklar bekler
+  window.addEventListener("message", function (e) { if (e.data === "lk-dur") window.LK_DUR = true; else if (e.data === "lk-devam") window.LK_DUR = false; });
   function kare(simdi) {
+    if (window.LK_DUR) { son = simdi; requestAnimationFrame(kare); return; }
     var dt = Math.min((simdi - son) / 1000, .05); son = simdi;
     var H = sahne.clientHeight, t = simdi / 1000;
     for (var i = 0; i < yapraklar.length; i++) {
@@ -824,7 +832,8 @@
     }
     tur();
   }
-  if (window.parent !== window) {
+  // ?don=1 (17 Aralık): oyundan dönüş; gömülüyken de "lk-basla" beklemeden başlar
+  if (window.parent !== window && !new URLSearchParams(location.search).get("don")) {
     window.addEventListener("message", function (e) { if (e.data === "lk-basla") hazirla(); });
     try { window.parent.postMessage("lk-yuklendi", "*"); } catch (e) {}
   } else { setTimeout(hazirla, 60); }
